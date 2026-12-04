@@ -2,6 +2,7 @@ import { createPublicClient, createWalletClient, http, parseAbi } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import ServiceConfig from "../../constants/config";
 import { folderKey, xLayer } from "./launchpad";
+import { CONTACT, HUB_ABI, ZERO_REF } from "../contact/hub";
 
 type Hex = `0x${string}`;
 
@@ -52,6 +53,11 @@ export interface ChainWriter {
   readFile(fullPath: string): Promise<Hex>;
   /** The relayer wallet's OKB balance, in wei. */
   balance(): Promise<bigint>;
+  /**
+   * Sends a sealed TapeSend message from the mailroom container (circuit #12, held by this wallet)
+   * to an endpoint through the DeWEB Hub. Returns the transaction and the message's inbox position.
+   */
+  sendMessage(to: Hex, payload: Hex): Promise<{ hash: Hex; inboxIndex: number }>;
 }
 
 const asTuple = (r: LaunchRequest) =>
@@ -126,6 +132,21 @@ export class ViemChainWriter implements ChainWriter {
 
   balance(): Promise<bigint> {
     return this.pub.getBalance({ address: this.sender });
+  }
+
+  async sendMessage(to: Hex, payload: Hex) {
+    // simulate first (as for launches): a message the Hub would refuse costs nothing
+    const { request, result } = await this.pub.simulateContract({
+      address: CONTACT.hub,
+      abi: HUB_ABI,
+      functionName: "send",
+      args: [CONTACT.processor, BigInt(CONTACT.mailroomCircuitId), to, ZERO_REF, payload],
+      account: this.wallet.account,
+    });
+    const hash = await this.wallet.writeContract(request);
+    const receipt = await this.pub.waitForTransactionReceipt({ hash });
+    if (receipt.status !== "success") throw new Error(`send reverted in ${hash}`);
+    return { hash, inboxIndex: Number(result) };
   }
 
   async readFile(fullPath: string): Promise<Hex> {

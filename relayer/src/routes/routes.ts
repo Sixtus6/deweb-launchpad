@@ -7,6 +7,7 @@ import LimitsService from "./service/limits";
 import Site from "./service/site";
 import Launch from "./service/launch";
 import Owner from "./service/owner";
+import { ContactInbox, ContactKey, ContactSend } from "./service/contact";
 
 export default () => {
   const route = Router();
@@ -30,6 +31,18 @@ export default () => {
   route
     .options(routePath.owner, filterCorsMD)
     .get(routePath.owner, routeMD.ownerMD, (req: Request, res: Response) => new Owner(req, res).execute());
+
+  route
+    .options(routePath.contactKey, filterCorsMD)
+    .get(routePath.contactKey, routeMD.contactKeyMD, (req: Request, res: Response) => new ContactKey(req, res).execute());
+
+  route
+    .options(routePath.contact, filterCorsMD)
+    .post(routePath.contact, routeMD.contactMD, (req: Request, res: Response) => new ContactSend(req, res).execute());
+
+  route
+    .options(routePath.contactInbox, filterCorsMD)
+    .get(routePath.contactInbox, routeMD.contactInboxMD, (req: Request, res: Response) => new ContactInbox(req, res).execute());
 
   return route;
 };

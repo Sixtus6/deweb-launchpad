@@ -22,3 +22,9 @@ export class SerialQueue {
     });
   }
 }
+
+/**
+ * The one queue for everything the relayer wallet sends (launches and contact messages),
+ * so two jobs can never send from the wallet at the same time.
+ */
+export const chainQueue = new SerialQueue();

@@ -166,3 +166,24 @@ footer { padding-block: 2.5rem 3.5rem; color: var(--ink-soft); font-size: .95rem
   * { transition: none !important; animation: none !important; }
   .tape-roll { width: 100%; opacity: .6; }
 }
+
+/* ---- contact us ---- */
+.contact { margin: 2.5rem 0 1rem; padding: 1.5rem 1.5rem 1.25rem; border-radius: 1rem; background: #fff; border: 2px solid var(--ink); }
+.contact h2 { font: 600 1.4rem/1.3 var(--sign); margin: 0 0 .35rem; }
+.field-label { display: block; margin: 1rem 0 .35rem; font-weight: 600; }
+.field-label .optional { font-weight: 400; color: var(--ink-soft); }
+.field { width: 100%; box-sizing: border-box; font: inherit; color: var(--ink); background: #fff; border: 2px solid #b9c0c8; border-radius: .5rem; padding: .6rem .75rem; }
+.field:focus { border-color: var(--ink); }
+textarea.field { resize: vertical; min-height: 7rem; }
+.count { margin: .25rem 0 0; text-align: right; font-size: .85rem; color: var(--ink-soft); }
+.contact .btn { margin-top: 1.1rem; }
+.contact-result { margin: .5rem 0 0; }
+
+/* ---- inbox page ---- */
+.messages { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .75rem; }
+.message { padding: .9rem 1rem; border-radius: .6rem; background: #f6f7f8; border: 1px solid #dfe3e7; }
+.message.bad { background: #fbeceb; }
+.message .meta { margin: 0; font-size: .85rem; color: var(--ink-soft); }
+.message h3 { margin: .3rem 0 .2rem; font: 600 1.05rem/1.3 var(--sign); }
+.message .body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+#read-lock { margin-left: .5rem; }

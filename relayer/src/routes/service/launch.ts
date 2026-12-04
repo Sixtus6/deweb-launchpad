@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { bytesToHex, sha256 } from "viem";
 import Echo from "../../helpers/@response";
 import { logger } from "../../helpers/@logger";
-import { SerialQueue } from "../../helpers/@queue";
+import { chainQueue as queue } from "../../helpers/@queue";
 import ServiceConfig from "../../constants/config";
 import { REASONS } from "../../constants";
 import { getLaunchpadReader } from "../../lib/external/launchpad";
@@ -13,7 +13,6 @@ import { buildManifest } from "../../lib/site/manifest";
 type Hex = `0x${string}`;
 const CHUNK = 24_000;
 const MAX_WAITING = 5;
-const queue = new SerialQueue();
 
 /**
  * POST /launch: the user's signed launch (or update) goes on chain, paid by the relayer wallet.

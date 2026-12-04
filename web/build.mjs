@@ -1,4 +1,6 @@
 // Bundles the website into plain files in dist/: index.html, style.css, app.js.
+// With --serve it also builds the owner's inbox page (inbox.html, inbox.js), which is never part of a production build:
+// it holds a decryption key, so it must not be published into the shared container.
 // Everything the page needs is inside those files (no outside scripts or fonts), as DeWEB requires.
 //   node build.mjs           -> build once
 //   node build.mjs --serve   -> build, rebuild on change, serve on http://localhost:5173
@@ -16,16 +18,17 @@ mkdirSync("dist", { recursive: true });
 const copyStatic = () => {
   copyFileSync("src/index.html", "dist/index.html");
   copyFileSync("src/style.css", "dist/style.css");
+  if (serve) copyFileSync("src/inbox.html", "dist/inbox.html");
 };
 
 const options = {
-  entryPoints: ["src/app.ts"],
+  entryPoints: serve ? { app: "src/app.ts", inbox: "src/inbox.ts" } : { app: "src/app.ts" },
   bundle: true,
   minify: !serve,
   sourcemap: serve,
   format: "esm",
   target: "es2022",
-  outfile: "dist/app.js",
+  outdir: "dist",
   define: { __RELAYER_URL__: JSON.stringify(relayerUrl) },
   plugins: [{ name: "static", setup: (b) => b.onEnd(copyStatic) }],
   logLevel: "info",
@@ -36,6 +39,7 @@ if (serve) {
   await ctx.watch();
   const { port } = await ctx.serve({ servedir: "dist", port: 5173 });
   console.log(`Launchpad website: http://localhost:${port}/  (relayer: ${relayerUrl})`);
+  console.log(`Your inbox (this computer only): http://localhost:${port}/inbox.html`);
 } else {
   await build(options);
 }

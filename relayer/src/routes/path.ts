@@ -4,4 +4,7 @@ export const routePath = {
   site: "/site/:folder",
   launch: "/launch",
   owner: "/owner/:address",
+  contactKey: "/contact/key",
+  contact: "/contact",
+  contactInbox: "/contact/inbox",
 };

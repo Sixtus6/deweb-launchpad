@@ -12,6 +12,7 @@ export const fakeWriter = (opts: { owners?: Record<string, Hex>; corruptReadBack
   const sessions: Record<string, { owner: Hex; root: Hex }> = {};
   const stored: Record<string, Uint8Array> = {};
   const sends: string[] = [];
+  const messages: { to: Hex; payload: Hex }[] = [];
   let n = 0;
   const tx = async (label: string): Promise<Hex> => {
     if (opts.sendDelayMs) await new Promise((r) => setTimeout(r, opts.sendDelayMs));
@@ -25,10 +26,11 @@ export const fakeWriter = (opts: { owners?: Record<string, Hex>; corruptReadBack
     return owner?.toLowerCase() === r.user.toLowerCase() ? 0 : 5;
   };
 
-  const writer: ChainWriter & { sends: string[]; stored: typeof stored } = {
+  const writer: ChainWriter & { sends: string[]; stored: typeof stored; messages: typeof messages } = {
     sender: "0x2ff3a4b08c4ccfa0a26933cfee30c0b12ac49b22",
     sends,
     stored,
+    messages,
     async preview(r) {
       const reason = decide(r);
       return { allow: reason === 0, reason };
@@ -70,6 +72,11 @@ export const fakeWriter = (opts: { owners?: Record<string, Hex>; corruptReadBack
     },
     async balance() {
       return 10_000_000_000_000_000n; // 0.01 OKB
+    },
+    async sendMessage(to, payload) {
+      messages.push({ to, payload });
+      const hash = await tx(`send:${to}`);
+      return { hash, inboxIndex: messages.length - 1 };
     },
     async readFile(fullPath) {
       const b = stored[fullPath] ?? new Uint8Array();

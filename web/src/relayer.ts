@@ -21,7 +21,7 @@ export interface Status {
 const get = async <T>(path: string): Promise<T> => {
   let res: Response;
   try {
-    res = await fetch(`${RELAYER_URL}${path}`);
+    res = await fetch(`${RELAYER_URL}${path}`, { cache: "no-store" }); // always the live answer, never a cached one
   } catch {
     // The browser gives no detail here: the service is down, or it refused this page's address.
     throw new Error(`cannot reach the Launchpad service at ${RELAYER_URL} (from ${location.origin})`);
@@ -53,6 +53,43 @@ export const postLaunch = async (body: LaunchBody): Promise<LaunchResult> => {
   let res: Response;
   try {
     res = await fetch(`${RELAYER_URL}/launch`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  } catch {
+    throw new Error(`cannot reach the Launchpad service at ${RELAYER_URL} (from ${location.origin})`);
+  }
+  const json = await res.json().catch(() => null);
+  return { ok: !!json?.success, status: res.status, data: json?.data ?? null };
+};
+
+/** The inbox's public key and addresses (GET /contact/key). */
+export interface ContactSetup {
+  chainId: number;
+  hub: `0x${string}`;
+  hubImplementationOk: boolean;
+  processor: `0x${string}`;
+  cpuIndex: number;
+  inbox: { circuitId: number; container: `0x${string}`; endpoint: `0x${string}`; holder: `0x${string}`; opened: boolean; usable: boolean; key: `0x${string}` | null; keyIndex: number; version: number };
+  mailroom: { circuitId: number; container: `0x${string}`; endpoint: `0x${string}`; ready: boolean };
+  messagesLeftToday: number;
+  canSend: boolean;
+  problems: string[];
+}
+
+export interface InboxPage {
+  endpoint: `0x${string}`;
+  mailroomEndpoint: `0x${string}`;
+  count: number;
+  start: number;
+  items: { index: number; from: `0x${string}`; blockNumber: number; timestamp: number; ref: `0x${string}`; payload: `0x${string}` | null; verified: boolean }[];
+}
+
+export const getContactSetup = () => get<ContactSetup>("/contact/key");
+export const getInbox = (start: number, limit: number) => get<InboxPage>(`/contact/inbox?start=${start}&limit=${limit}`);
+
+/** Sends a sealed message. Never throws for a refusal: the caller shows the relayer's reason. */
+export const postContact = async (payload: string): Promise<LaunchResult> => {
+  let res: Response;
+  try {
+    res = await fetch(`${RELAYER_URL}/contact`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ payload }) });
   } catch {
     throw new Error(`cannot reach the Launchpad service at ${RELAYER_URL} (from ${location.origin})`);
   }

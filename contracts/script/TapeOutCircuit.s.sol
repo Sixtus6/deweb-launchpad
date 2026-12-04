@@ -4,17 +4,17 @@ pragma solidity 0.8.24;
 import {Script, console2} from "forge-std/Script.sol";
 import {XLayer, IProcessorFull, ITransistors} from "./XLayer.sol";
 
-/// Mint the NANDs we need and tape out the rule circuit on processor #101.
+/// Mint the NANDs we need and tape out a circuit on processor #101.
+/// By default it tapes out the rule circuit (circuit/rule.netlist.hex, 7 inputs, 4 outputs).
+/// Another circuit: NETLIST=circuit/inbox.netlist.hex N_IN=2 N_OUT=1 forge script ...
 /// Dry run (sends nothing):  forge script script/TapeOutCircuit.s.sol --rpc-url xlayer --account launcher --sender <LAUNCHER>
 /// Real run: add --broadcast
 contract TapeOutCircuit is Script {
-    uint32 constant N_IN = 7;
-    uint32 constant N_OUT = 4;
     uint256 constant MAX_SPEND = 0.003 ether; // refuse to send more than this in fees
 
     function run() external returns (uint256 id) {
         require(block.chainid == XLayer.CHAIN_ID, "not X Layer");
-        bytes memory net = vm.parseBytes(vm.trim(vm.readFile("circuit/rule.netlist.hex")));
+        (bytes memory net, uint32 nIn, uint32 nOut) = _circuit();
         require(net.length % 7 == 0, "netlist is not whole NAND records");
         uint256 gates = net.length / 7;
         console2.log("gates in our circuit:", gates);
@@ -35,10 +35,20 @@ contract TapeOutCircuit is Script {
 
         vm.startBroadcast(me);
         if (need > 0) t.mint{value: mintValue}(0, need); // exact amount: overpayment is NOT refunded
-        id = p.tapeout{value: tf}(net, N_IN, N_OUT);
+        id = p.tapeout{value: tf}(net, nIn, nOut);
         vm.stopBroadcast();
 
         console2.log("CIRCUIT ID (simulated, confirm with VerifyCircuit.s.sol):", id);
         console2.log("site name will be:", string.concat(vm.toString(id), ".2.101.tape"));
+    }
+
+    /// The netlist file and its input/output counts (defaults: the rule circuit).
+    function _circuit() internal view returns (bytes memory net, uint32 nIn, uint32 nOut) {
+        string memory file = vm.envOr("NETLIST", string("circuit/rule.netlist.hex"));
+        nIn = uint32(vm.envOr("N_IN", uint256(7)));
+        nOut = uint32(vm.envOr("N_OUT", uint256(4)));
+        net = vm.parseBytes(vm.trim(vm.readFile(file)));
+        console2.log("netlist file:", file);
+        console2.log("inputs / outputs:", nIn, nOut);
     }
 }

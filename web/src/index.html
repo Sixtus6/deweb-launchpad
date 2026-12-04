@@ -66,6 +66,25 @@
       <div class="result" id="result" aria-live="polite" hidden></div>
     </li>
   </ol>
+
+  <section class="contact" id="contact" aria-labelledby="contact-title">
+    <h2 id="contact-title">Contact us</h2>
+    <p class="hint">Want your own container, with nothing shared? Or have a question? Write to us here. Your message is encrypted in this browser and delivered on X Layer through TapeSend. Only we can read it. No wallet or crypto needed.</p>
+    <label class="field-label" for="contact-topic">About</label>
+    <select class="field ring" id="contact-topic">
+      <option>Dedicated plan: my own container</option>
+      <option>Pro plan</option>
+      <option>Something else</option>
+    </select>
+    <label class="field-label" for="contact-body">Your message</label>
+    <textarea class="field ring" id="contact-body" rows="5" placeholder="What would you like?"></textarea>
+    <p class="count" id="contact-count" aria-live="off"></p>
+    <label class="field-label" for="contact-reach">How we can reach you <span class="optional">(optional: Telegram, X or email)</span></label>
+    <input class="field ring" id="contact-reach" type="text" maxlength="120" autocomplete="off" placeholder="@yourname">
+    <button class="btn ring" id="contact-send" type="button" disabled>Send encrypted message</button>
+    <p class="status" id="contact-status" role="status"></p>
+    <p class="contact-result" id="contact-result" hidden></p>
+  </section>
 </main>
 
 <footer class="wrap">

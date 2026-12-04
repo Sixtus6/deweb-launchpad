@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbox: DeWEB Launchpad</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap top">
+  <span class="mark">DeWEB Launchpad: inbox</span>
+  <span class="net" id="net">X Layer</span>
+</header>
+
+<main class="wrap">
+  <h1>Your inbox</h1>
+  <p class="lede">"Contact us" messages arrive here, encrypted. Only the wallet that holds the inbox circuit can open them. This page runs only on your computer.</p>
+
+  <section class="contact">
+    <h2>1. Connect the inbox wallet</h2>
+    <p class="hint" id="inbox-about">Loading the inbox…</p>
+    <button class="btn ring" id="inbox-connect" type="button">Connect wallet</button>
+    <p class="status" id="inbox-wallet" role="status"></p>
+  </section>
+
+  <section class="contact" id="key-section" hidden>
+    <h2>2. Create your inbox key (once)</h2>
+    <p class="hint">Your wallet signs the same TapeSend text twice (free), and the key is made from that signature. Then one small transaction from this wallet publishes the public half on the DeWEB Hub, so visitors can seal messages to you. Anyone who gets that signature could read your messages, so sign it only here.</p>
+    <button class="btn ring" id="key-create" type="button">Create my inbox key</button>
+    <p class="status" id="key-status" role="status"></p>
+  </section>
+
+  <section class="contact" id="read-section" hidden>
+    <h2>Messages</h2>
+    <p class="hint">Sign once (free) to unlock this session. The key stays in this tab's memory and is gone when you lock or close it.</p>
+    <button class="btn ring" id="read-open" type="button">Unlock and read</button>
+    <button class="btn btn-quiet ring" id="read-lock" type="button" hidden>Lock</button>
+    <p class="status" id="read-status" role="status"></p>
+    <ol class="messages" id="messages"></ol>
+    <button class="btn btn-quiet ring" id="read-more" type="button" hidden>Older messages</button>
+  </section>
+</main>
+<script type="module" src="inbox.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+{
+  "transactions": [
+    {
+      "hash": null,
+      "transactionType": "CALL",
+      "contractName": null,
+      "contractAddress": "0xbf0b72e195ea4fc40e8d474da1b579601100ae54",
+      "function": "mint(uint256,uint256)",
+      "arguments": [
+        "0",
+        "1"
+      ],
+      "transaction": {
+        "from": "0x2ff3a4b08c4ccfa0a26933cfee30c0b12ac49b22",
+        "to": "0xbf0b72e195ea4fc40e8d474da1b579601100ae54",
+        "gas": "0x1d229",
+        "value": "0x2592d0e325000",
+        "input": "0x1b2ef1ca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+        "nonce": "0xc",
+        "chainId": "0xc4"
+      },
+      "additionalContracts": [],
+      "isFixedGasLimit": false
+    },
+    {
+      "hash": null,
+      "transactionType": "CALL",
+      "contractName": null,
+      "contractAddress": "0x73153e5fd2acac604d49d6ca9fea27b750718f22",
+      "function": "tapeout(bytes,uint32,uint32)",
+      "arguments": [
+        "0x00000002000003",
+        "2",
+        "1"
+      ],
+      "transaction": {
+        "from": "0x2ff3a4b08c4ccfa0a26933cfee30c0b12ac49b22",
+        "to": "0x73153e5fd2acac604d49d6ca9fea27b750718f22",
+        "gas": "0x4f3c6",
+        "value": "0x49e57d6354000",
+        "input": "0x7bd3ac1d00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000070000000200000300000000000000000000000000000000000000000000000000",
+        "nonce": "0xd",
+        "chainId": "0xc4"
+      },
+      "additionalContracts": [
+        {
+          "transactionType": "CREATE",
+          "contractName": null,
+          "address": "0xf4fec18a1fca8551c939b5ee8b8da2adbb60bd52",
+          "initCode": "0x600b5981380380925939f30000000002000003"
+        }
+      ],
+      "isFixedGasLimit": false
+    }
+  ],
+  "receipts": [],
+  "libraries": [],
+  "pending": [],
+  "returns": {
+    "id": {
+      "internal_type": "uint256",
+      "value": "11"
+    }
+  },
+  "timestamp": 1796416414174,
+  "chain": 196,
+  "commit": "71f0476"
+}
