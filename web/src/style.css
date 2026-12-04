@@ -65,6 +65,8 @@ h1 { font: 700 clamp(2rem, 5vw, 2.8rem)/1.05 var(--sign); margin: 2.5rem 0 .75re
 .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
 .btn:disabled { background: #9aa3ad; box-shadow: 0 3px 0 #6f7882; cursor: not-allowed; }
 .btn-big { font-size: 1.1rem; padding: 1rem 1.5rem; }
+.btn-quiet { background: #fff; color: var(--ink); box-shadow: 0 3px 0 var(--ink); outline: 2px solid var(--ink); outline-offset: -2px; }
+.btn-quiet:hover:not(:disabled) { background: #eef1f4; }
 
 .drop {
   display: grid; gap: .25rem; place-items: center; text-align: center;

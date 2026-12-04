@@ -48,4 +48,17 @@ export const ensureXLayer = async (wallet: Eip1193): Promise<void> => {
   }
 };
 
+/**
+ * Asks the wallet to forget this site, where the wallet supports it (EIP-2255 wallet_revokePermissions).
+ * Wallets that do not support it simply keep the site in their "connected sites" list; the page forgets
+ * the account either way, and the user can remove the site in the wallet settings.
+ */
+export const disconnect = async (wallet: Eip1193): Promise<void> => {
+  try {
+    await wallet.request({ method: "wallet_revokePermissions", params: [{ eth_accounts: {} }] });
+  } catch {
+    // not supported by this wallet: nothing more to do
+  }
+};
+
 export const short = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)}`;

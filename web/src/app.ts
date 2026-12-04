@@ -6,7 +6,7 @@ import { isValidFolder } from "../../relayer/src/lib/site/names";
 import { recoverRequestSigner, requestDomain, requestTypes, SignableRequest } from "../../relayer/src/lib/site/request";
 import { fromDrop, fromPicker } from "./folder";
 import { getLimits, getOwner, getSite, getStatus, Limits, postLaunch, RELAYER_URL, Status } from "./relayer";
-import { connect, ensureXLayer, findWallet, short } from "./wallet";
+import { connect, disconnect, ensureXLayer, findWallet, short } from "./wallet";
 
 type Hex = `0x${string}`;
 
@@ -42,6 +42,7 @@ const refreshReady = (keepMessage = false) => {
   $("step-name").classList.toggle("done", state.nameOk);
   const button = $<HTMLButtonElement>("launch");
   button.textContent = state.ownedFolder ? "Sign and update my site" : "Sign and launch";
+  $<HTMLButtonElement>("disconnect").disabled = state.busy;
   if (state.busy) return;
   const sending = state.status?.relayer.sending === true;
   const missing = [!walletOk && "connect a wallet", !filesOk && "choose a folder that passes the checks", !state.nameOk && "pick a room name"].filter(Boolean);
@@ -64,6 +65,7 @@ const onConnect = async () => {
     state.address = address; // only once the room details are in: step 1 ticks after this
     state.ownedFolder = owned.folder;
     $("connect").textContent = "Connected";
+    $("disconnect").hidden = false;
     if (owned.folder) {
       setStatus("wallet-status", `${short(address)} owns ${owned.folder}/. Uploading a folder will update it at the same link.`, "ok");
       setName(owned.folder, true);
@@ -76,6 +78,26 @@ const onConnect = async () => {
     setStatus("wallet-status", error?.code === 4001 ? "You declined in your wallet. Try again when ready." : `Could not connect: ${error?.message ?? error}`, "bad");
   }
   refreshReady();
+};
+
+/** The page forgets the account. Files the user already chose stay, so they can connect another wallet. */
+const forgetWallet = (message: string) => {
+  const wasOwned = state.ownedFolder;
+  state.address = null;
+  state.ownedFolder = null;
+  $("connect").textContent = "Connect wallet";
+  $("disconnect").hidden = true;
+  setStatus("wallet-status", message);
+  setName(wasOwned ? "" : $<HTMLInputElement>("name").value, false); // a name filled in from the old wallet goes
+  $("result").hidden = true;
+  refreshReady();
+};
+
+const onDisconnect = async () => {
+  if (state.busy) return; // never in the middle of a launch
+  const wallet = findWallet();
+  if (wallet) await disconnect(wallet);
+  forgetWallet("Disconnected.");
 };
 
 // ---------------------------------------------------------------- step 2: files
@@ -286,6 +308,7 @@ const onLaunch = async () => {
   const button = $<HTMLButtonElement>("launch");
   state.busy = true;
   button.disabled = true;
+  $<HTMLButtonElement>("disconnect").disabled = true; // no disconnecting mid-launch
   $("result").hidden = true;
   try {
     // what you sign: your room, a fingerprint of your files, and an expiry one hour away
@@ -375,6 +398,13 @@ const onLaunch = async () => {
 // ---------------------------------------------------------------- start
 const start = async () => {
   $("connect").addEventListener("click", onConnect);
+  $("disconnect").addEventListener("click", onDisconnect);
+  // If the user switches or locks accounts in the wallet, the page must not keep acting for the old one.
+  findWallet()?.on?.("accountsChanged", (accounts: string[]) => {
+    if (!state.address || state.busy) return;
+    if (accounts?.[0]?.toLowerCase() !== state.address.toLowerCase())
+      forgetWallet("Your wallet switched accounts. Connect again to continue.");
+  });
 
   const picker = $<HTMLInputElement>("picker");
   const drop = $("drop");
