@@ -40,7 +40,7 @@ export const fakeHub = (
       return key(circuitId);
     },
     async implementation() {
-      return opts.implementation ?? CONTACT.hubImplementation;
+      return opts.implementation ?? CONTACT.hubImplementations[0];
     },
     async inbox(_endpoint, start, limit) {
       const all = opts.items ?? [];

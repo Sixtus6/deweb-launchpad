@@ -49,6 +49,8 @@ export const ServiceConfig = {
     perIpPerHour: parseNumber(process.env.CONTACT_PER_IP_PER_HOUR, 3),
     /** ...and at most this many in total per UTC day, so spam cannot drain the relayer wallet. */
     dailyCap: parseNumber(process.env.CONTACT_DAILY_CAP, 50),
+    /** Hub implementations we trust (comma-separated). Empty = the list in lib/contact/hub.ts. */
+    hubImplementations: parseCsv(process.env.HUB_IMPLEMENTATIONS).map((a) => a.toLowerCase()),
   },
   relayer: {
     /** The wallet that sends launches and pays the gas. Never logged. Empty = sending is switched off. */
@@ -72,6 +74,7 @@ export const validateConfig = (config: ServiceConfigShape = ServiceConfig): void
   if (!isAddress(config.chain.siteRegistryAddress)) problems.push("SITE_REGISTRY_ADDRESS must be a 0x address");
   if (!Number.isInteger(config.contact.perIpPerHour) || config.contact.perIpPerHour < 0) problems.push("CONTACT_PER_IP_PER_HOUR must be 0 or more");
   if (!Number.isInteger(config.contact.dailyCap) || config.contact.dailyCap < 0) problems.push("CONTACT_DAILY_CAP must be 0 or more");
+  if (config.contact.hubImplementations.some((a) => !isAddress(a))) problems.push("HUB_IMPLEMENTATIONS must be 0x addresses separated by commas");
   if (config.relayer.privateKey !== "" && !/^0x[0-9a-fA-F]{64}$/.test(config.relayer.privateKey))
     problems.push("RELAYER_PRIVATE_KEY must be 0x followed by 64 hex characters (or left empty)");
   if (problems.length > 0) throw new Error(`invalid configuration: ${problems.join("; ")}`);

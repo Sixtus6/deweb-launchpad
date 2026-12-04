@@ -52,7 +52,7 @@ const loadSetup = async () => {
   $("inbox-about").textContent =
     `Inbox: circuit #${s.inbox.circuitId}@${s.cpuIndex}, container ${short(s.inbox.container)}, held by ${short(s.inbox.holder)}. ` +
     (s.inbox.usable ? `Key published (version ${s.inbox.version}).` : "No key yet.") +
-    (s.hubImplementationOk ? "" : " Warning: the Hub runs code the official TapeSend client does not list.");
+    (s.hubImplementationOk ? "" : " Warning: the Hub runs code the relayer has not accepted, so messages are paused.");
 };
 
 const onConnect = async () => {

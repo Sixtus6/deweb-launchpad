@@ -19,8 +19,13 @@ export const HUB_ABI = parseAbi([
 export const CONTACT = {
   chainId: 196,
   hub: "0xe61A9C7213a6Aa616C246a2B569e555B417b25ee" as Hex,
-  /** The Hub implementation the official TapeSend client accepts on X Layer (module/src/chain.js). */
-  hubImplementation: "0xdcc57797089ebd9f26e686379a4323f353a3f9c6" as Hex,
+  /**
+   * Hub implementations we accept on X Layer (the Hub is upgradeable until sealed).
+   * 0xdcc5…: the one TapeKit's client and the TAP-10 spec list (v3, since 2026-09-19).
+   * 0xf6b8…: found live on 2026-12-04, not yet listed anywhere public. Upgraded by the owner the spec documents
+   *          (0x571d…aF15), code size close to v3; accepted on that basis. Override with HUB_IMPLEMENTATIONS.
+   */
+  hubImplementations: ["0xdcc57797089ebd9f26e686379a4323f353a3f9c6", "0xf6b86f44bd039bacc8d3670971d556202d579261"] as Hex[],
   processor: "0x73153e5fd2Acac604D49d6ca9fea27b750718F22" as Hex,
   cpuIndex: 101,
   /** Receives "Contact us" messages; held by the project owner's wallet. */

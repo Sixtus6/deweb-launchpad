@@ -32,11 +32,12 @@ const readSetup = async () => {
     hub.implementation(),
   ]);
   const writer = getChainWriter();
-  const hubOk = implementation.toLowerCase() === CONTACT.hubImplementation.toLowerCase();
+  const accepted = ServiceConfig.contact.hubImplementations.length > 0 ? ServiceConfig.contact.hubImplementations : CONTACT.hubImplementations;
+  const hubOk = accepted.some((a) => a.toLowerCase() === implementation.toLowerCase());
   const mailroomReady = mailroom.opened && !!writer && mailroom.holder.toLowerCase() === writer.sender.toLowerCase();
   const left = Math.max(0, ServiceConfig.contact.dailyCap - sentToday());
   const problems: string[] = [];
-  if (!hubOk) problems.push("the DeWEB Hub runs an implementation the official TapeSend client does not list");
+  if (!hubOk) problems.push(`the DeWEB Hub runs an implementation we have not accepted (${implementation})`);
   if (!inbox.opened || !inbox.usable) problems.push("the inbox has no usable key yet");
   if (!mailroomReady) problems.push("the mailroom is not ready to send");
   if (left === 0) problems.push("today's message limit is reached: try again tomorrow");

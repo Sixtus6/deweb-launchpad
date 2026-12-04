@@ -57,6 +57,14 @@ describe("GET /v2/contact/key", () => {
     expect(res.body.data.messagesLeftToday).toBe(50);
   });
 
+  it("accepts the Hub implementation found live on X Layer (0xf6b8…)", async () => {
+    setHubReader(fakeHub({ implementation: "0xf6b86f44bD039bACc8D3670971D556202d579261" }));
+    setChainWriter(fakeWriter());
+    const res = await request(app).get("/v2/contact/key");
+    expect(res.body.data.hubImplementationOk).toBe(true);
+    expect(res.body.data.canSend).toBe(true);
+  });
+
   it("explains why it cannot send: no key, mailroom not ours, unknown Hub code", async () => {
     setHubReader(fakeHub({ inboxKey: false, mailroomHolder: OWNER, implementation: "0x0000000000000000000000000000000000000bad" }));
     setChainWriter(fakeWriter());
