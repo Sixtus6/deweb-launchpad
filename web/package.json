@@ -1,0 +1,19 @@
+{
+  "name": "deweb-launchpad-web",
+  "version": "0.1.0",
+  "description": "The DeWEB Launchpad website: connect a wallet, pick a site folder, sign for free, get a link",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --serve",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}

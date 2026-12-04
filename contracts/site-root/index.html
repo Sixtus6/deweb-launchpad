@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeWEB Launchpad: free websites on X Layer</title>
+<meta name="description" content="Put your website on the blockchain for free. One shared building on X Layer, one room per wallet, and a public rule anyone can check.">
+<style>
+  :root {
+    --paper: #eef0f2;
+    --panel: #d7dce1;
+    --panel-edge: #a7afb8;
+    --ink: #1a2430;
+    --ink-soft: #4a5663;
+    --tape: #f2d36b;
+    --tape-edge: #d9b847;
+    --focus: #2f5bd3;
+    --sign: Bahnschrift, "DIN Alternate", "Franklin Gothic Medium", "Nimbus Sans Narrow", sans-serif-condensed, sans-serif;
+    --body: Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", source-sans-pro, sans-serif;
+    --hand: "Bradley Hand", "Segoe Print", Chilanka, casual, cursive;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 1.0625rem/1.6 var(--body);
+  }
+  a { color: var(--ink); text-underline-offset: .2em; }
+  a:focus-visible, .ring:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .wrap { max-width: 66rem; margin: 0 auto; padding: 0 1.5rem; }
+
+  header.wrap { padding-top: 1.5rem; }
+  .mark { font: 600 1.05rem/1 var(--sign); letter-spacing: .01em; text-decoration: none; }
+
+  .hero {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+    padding-block: 4rem 5rem;
+  }
+  @media (min-width: 52rem) { .hero { grid-template-columns: 1.15fr .85fr; padding-block: 6rem 7rem; } }
+  h1 {
+    font: 700 clamp(2.4rem, 6vw, 4rem)/1.02 var(--sign);
+    letter-spacing: -.01em;
+    margin: 0 0 1.25rem;
+    max-width: 14ch;
+  }
+  .lede { font-size: 1.2rem; color: var(--ink-soft); max-width: 34rem; margin: 0 0 2rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; }
+  .cta {
+    display: inline-block;
+    font: 600 1.05rem/1 var(--sign);
+    padding: 1rem 1.4rem;
+    border-radius: .35rem;
+    background: var(--ink);
+    color: #fff;
+    text-decoration: none;
+    box-shadow: 0 3px 0 #000;
+  }
+  .cta:hover { background: #26354a; }
+  .cta:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
+
+  /* The intercom: one building, many rooms */
+  .intercom {
+    background: linear-gradient(180deg, #e3e7eb, var(--panel));
+    border: 1px solid var(--panel-edge);
+    border-radius: 1rem;
+    padding: 1.5rem 1.25rem 1.25rem;
+    box-shadow: inset 0 1px 0 #fff, 0 14px 30px -18px rgba(26, 36, 48, .55);
+    max-width: 24rem;
+    width: 100%;
+    justify-self: center;
+  }
+  .intercom h2 { font: 600 .95rem/1.2 var(--sign); margin: 0 0 .25rem; color: var(--ink-soft); }
+  .intercom .addr { font: 700 1.35rem/1.2 var(--sign); margin: 0 0 1.25rem; }
+  .rooms { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+  .room {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    background: #c9cfd6;
+    border-radius: .5rem;
+    padding: .55rem .6rem .55rem .75rem;
+    box-shadow: inset 0 2px 3px rgba(26, 36, 48, .18);
+  }
+  .tape {
+    justify-self: start;
+    font: 1.25rem/1.1 var(--hand);
+    background: var(--tape);
+    border-left: 2px dashed var(--tape-edge);
+    border-right: 2px dashed var(--tape-edge);
+    padding: .3rem .7rem .25rem;
+    box-shadow: 0 1px 2px rgba(26, 36, 48, .25);
+  }
+  .room.free .tape { background: #f6f7f8; border-color: #c2c8cf; color: var(--ink-soft); }
+  .bell {
+    width: 2.25rem; height: 2.25rem; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, #b9c0c8 60%, #8d96a0);
+    box-shadow: 0 2px 0 #7d8690;
+  }
+  a.room { text-decoration: none; color: inherit; }
+  a.room:hover .bell { background: radial-gradient(circle at 35% 30%, #fff, var(--tape) 60%, var(--tape-edge)); }
+  .intercom p.note { font-size: .9rem; color: var(--ink-soft); margin: 1rem 0 0; }
+
+  section.band { border-top: 1px solid #cfd5db; padding: 4rem 0; }
+  h2.title { font: 700 clamp(1.6rem, 3.2vw, 2.1rem)/1.15 var(--sign); margin: 0 0 1.5rem; }
+  ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 2rem; counter-reset: s; }
+  @media (min-width: 52rem) { ol.steps { grid-template-columns: repeat(3, 1fr); } }
+  ol.steps li { counter-increment: s; }
+  ol.steps li::before {
+    content: counter(s);
+    display: inline-grid; place-items: center;
+    width: 2rem; height: 2rem; border-radius: 50%;
+    border: 2px solid var(--ink);
+    font: 700 1rem/1 var(--sign);
+    margin-bottom: .75rem;
+  }
+  ol.steps h3 { font: 600 1.15rem/1.3 var(--sign); margin: 0 0 .35rem; }
+  ol.steps p { margin: 0; color: var(--ink-soft); max-width: 22rem; }
+
+  .rule { display: grid; gap: 2rem; }
+  @media (min-width: 52rem) { .rule { grid-template-columns: 1fr 1fr; } }
+  .rule ul { margin: 0; padding-left: 1.2rem; }
+  .rule li { margin-bottom: .5rem; }
+  .proof {
+    background: #fff;
+    border: 1px solid #cfd5db;
+    border-radius: .75rem;
+    padding: 1.25rem 1.5rem;
+  }
+  .proof dl { margin: 0; display: grid; gap: .9rem; }
+  .proof dt { font: 600 .95rem/1.2 var(--sign); color: var(--ink-soft); }
+  .proof dd { margin: .2rem 0 0; overflow-wrap: anywhere; }
+
+  footer { padding: 2.5rem 0 3.5rem; color: var(--ink-soft); font-size: .95rem; border-top: 1px solid #cfd5db; }
+  footer p { max-width: 42rem; margin: 0 0 .5rem; }
+
+  /* ================= motion ================= */
+  .w { display: inline-block; animation: drop .7s cubic-bezier(.2, 1.6, .4, 1) backwards; animation-delay: calc(var(--i) * 90ms); }
+  @keyframes drop { from { opacity: 0; transform: translateY(-.7em) rotate(-6deg); } }
+  .lede, .actions { animation: rise .7s ease-out backwards; }
+  .lede { animation-delay: .55s; }
+  .actions { animation-delay: .75s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+  .cta { position: relative; overflow: hidden; }
+  .cta::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .35) 50%, transparent 65%);
+    transform: translateX(-120%);
+    animation: shine 4.5s ease-in-out 1.6s infinite;
+  }
+  @keyframes shine { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+
+  .intercom { animation: lift .8s cubic-bezier(.2, .9, .3, 1.2) .3s backwards; }
+  @keyframes lift { from { opacity: 0; transform: translateY(40px) rotate(2deg); } }
+  .tape { --r: -1.2deg; transform: rotate(var(--r)); animation: slap .5s cubic-bezier(.3, 1.8, .5, 1) backwards; }
+  .room:nth-child(1) .tape { animation-delay: .85s; }
+  .room:nth-child(2) .tape { --r: .8deg; animation-delay: 1.05s; }
+  .room:nth-child(3) .tape { --r: -.6deg; animation-delay: 1.25s; }
+  @keyframes slap { from { opacity: 0; transform: scale(1.7) rotate(calc(var(--r) - 14deg)); } }
+
+  .bell { position: relative; }
+  .ringing { background: radial-gradient(circle at 35% 30%, #fff, var(--tape) 60%, var(--tape-edge)); animation: buzz 3s ease-in-out 1.6s infinite; }
+  .ringing::after {
+    content: ""; position: absolute; inset: -2px; border-radius: 50%;
+    border: 2px solid var(--tape-edge);
+    animation: ripple 3s ease-out 1.6s infinite;
+    opacity: 0;
+  }
+  @keyframes buzz { 0%, 12%, 100% { transform: none; } 3% { transform: translateX(-2px) rotate(-8deg); } 6% { transform: translateX(2px) rotate(8deg); } 9% { transform: translateX(-1px); } }
+  @keyframes ripple { 0% { opacity: .9; transform: scale(1); } 40%, 100% { opacity: 0; transform: scale(2.4); } }
+
+  .cycle { display: inline-grid; }
+  .cycle > span { grid-area: 1 / 1; animation: swap 8s steps(1, end) infinite; opacity: 0; }
+  .cycle > span:nth-child(1) { animation-delay: -8s; }
+  .cycle > span:nth-child(2) { animation-delay: -6s; }
+  .cycle > span:nth-child(3) { animation-delay: -4s; }
+  .cycle > span:nth-child(4) { animation-delay: -2s; }
+  @keyframes swap { 0% { opacity: 1; } 25% { opacity: 0; } }
+
+  .vacant { display: inline-flex; align-items: center; gap: .6rem; }
+  .led { width: .55rem; height: .55rem; border-radius: 50%; background: #3fae6a; box-shadow: 0 0 6px #3fae6a; animation: blink 1.6s steps(2, jump-none) infinite; }
+  @keyframes blink { 50% { opacity: .25; box-shadow: none; } }
+
+  .flow { width: 100%; height: auto; display: block; margin-bottom: 1.25rem; }
+  .flow text { font: 600 13px var(--sign); fill: var(--ink); }
+  .flow .soft { fill: var(--ink-soft); font-weight: 500; }
+  .pulse { offset-path: path("M92 60 L248 60"); animation: travel 6s linear infinite; }
+  @keyframes travel { 0% { offset-distance: 0%; opacity: 1; } 20% { offset-distance: 100%; opacity: 1; } 21%, 49% { opacity: 0; offset-distance: 0%; } 50% { opacity: 1; offset-distance: 0%; } 70% { offset-distance: 100%; opacity: 1; } 71%, 100% { opacity: 0; } }
+  .lamp-yes, .say-yes { animation: yes 6s linear infinite; opacity: 0; }
+  .lamp-no, .say-no { animation: no 6s linear infinite; opacity: 0; }
+  @keyframes yes { 0%, 20% { opacity: 0; } 22%, 45% { opacity: 1; } 47%, 100% { opacity: 0; } }
+  @keyframes no { 0%, 70% { opacity: 0; } 72%, 95% { opacity: 1; } 97%, 100% { opacity: 0; } }
+  .chip { animation: think 6s linear infinite; }
+  @keyframes think { 0%, 12%, 22%, 62%, 72%, 100% { fill: #fff; } 14%, 20%, 64%, 70% { fill: #fff6d6; } }
+
+  @supports (animation-timeline: view()) {
+    section.band .wrap { animation: reveal linear both; animation-timeline: view(); animation-range: entry 5% cover 30%; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(40px); } }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .cycle > span { opacity: 0; }
+    .cycle > span:first-child { opacity: 1; }
+    .lamp-yes, .say-yes { opacity: 1; }
+    .pulse { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="mark ring" href="./">DeWEB Launchpad</a>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <h1><span class="w" style="--i:0">Your</span> <span class="w" style="--i:1">website</span> <span class="w" style="--i:2">on</span> <span class="w" style="--i:3">the</span> <span class="w" style="--i:4">blockchain,</span> <span class="w" style="--i:5">free.</span></h1>
+      <p class="lede">Upload a folder of web pages and get a link that stays online. You sign in with a wallet, and you never pay or hold any crypto.</p>
+      <div class="actions">
+        <a class="cta ring" href="launchpad/">Open the Launchpad</a>
+        <a class="ring" href="#rule">See the rule that decides</a>
+      </div>
+    </div>
+
+    <aside class="intercom" aria-label="How sites live here: one building, one room per wallet">
+      <h2>One building on X Layer</h2>
+      <p class="addr">10.2.101.tape</p>
+      <ul class="rooms">
+        <li><a class="room ring" href="launchpad/"><span class="tape">launchpad/</span><span class="bell ringing" aria-hidden="true"></span></a></li>
+        <li class="room free"><span class="tape" aria-label="your-name/"><span class="cycle" aria-hidden="true"><span>your-name/</span><span>your-shop/</span><span>your-band/</span><span>your-cafe/</span></span></span><span class="bell" aria-hidden="true"></span></li>
+        <li class="room free"><span class="vacant"><span class="tape">free room</span><span class="led" aria-hidden="true"></span></span><span class="bell" aria-hidden="true"></span></li>
+      </ul>
+      <p class="note">We paid for the building once. Every wallet gets one room, free.</p>
+    </aside>
+  </div>
+
+  <section class="band" aria-labelledby="how">
+    <div class="wrap">
+      <h2 class="title" id="how">How it works</h2>
+      <ol class="steps">
+        <li>
+          <h3>Sign in with a wallet</h3>
+          <p>You sign a message to prove the room is yours. Signing is free and sends no transaction.</p>
+        </li>
+        <li>
+          <h3>Upload your folder</h3>
+          <p>Plain HTML, CSS and images, with an index.html at the top. Everything must be stored here, with no links to outside servers.</p>
+        </li>
+        <li>
+          <h3>Get your link</h3>
+          <p>Your site goes live at your room's address. Upload again from the same wallet to update it at the same link.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" id="rule" aria-labelledby="rule-title">
+    <div class="wrap rule">
+      <div>
+        <h2 class="title" id="rule-title">A public rule decides every launch</h2>
+        <p>A TapeOut circuit on X Layer answers yes or no to each request. Nobody can change it, including us.</p>
+        <ul>
+          <li>One free site per wallet.</li>
+          <li>Only the wallet that owns a room can update it.</li>
+          <li>Daily limits keep the building free for everyone.</li>
+        </ul>
+      </div>
+      <div class="proof">
+        <svg class="flow" viewBox="0 0 320 120" role="img" aria-label="A request goes into circuit 10, which answers yes or no">
+          <rect x="6" y="40" width="86" height="40" rx="6" fill="#fff" stroke="#1a2430" stroke-width="2"/>
+          <text x="49" y="65" text-anchor="middle">Request</text>
+          <line x1="92" y1="60" x2="132" y2="60" stroke="#a7afb8" stroke-width="2" stroke-dasharray="4 4"/>
+          <circle class="pulse" r="5" fill="#f2d36b" stroke="#1a2430" stroke-width="1.5"/>
+          <rect class="chip" x="132" y="28" width="78" height="64" rx="6" fill="#fff" stroke="#1a2430" stroke-width="2"/>
+          <g stroke="#1a2430" stroke-width="2"><line x1="146" y1="28" x2="146" y2="20"/><line x1="160" y1="28" x2="160" y2="20"/><line x1="174" y1="28" x2="174" y2="20"/><line x1="188" y1="28" x2="188" y2="20"/><line x1="146" y1="92" x2="146" y2="100"/><line x1="160" y1="92" x2="160" y2="100"/><line x1="174" y1="92" x2="174" y2="100"/><line x1="188" y1="92" x2="188" y2="100"/></g>
+          <text x="171" y="57" text-anchor="middle">Circuit</text>
+          <text x="171" y="74" text-anchor="middle">#10</text>
+          <line x1="210" y1="60" x2="248" y2="60" stroke="#a7afb8" stroke-width="2" stroke-dasharray="4 4"/>
+          <circle cx="274" cy="60" r="18" fill="#d7dce1" stroke="#1a2430" stroke-width="2"/>
+          <circle class="lamp-yes" cx="274" cy="60" r="15" fill="#3fae6a"/>
+          <circle class="lamp-no" cx="274" cy="60" r="15" fill="#d9534f"/>
+          <text class="say-yes" x="274" y="104" text-anchor="middle">Yes</text>
+          <text class="say-no soft" x="316" y="104" text-anchor="end">No: has a site</text>
+        </svg>
+        <dl>
+          <div><dt>Circuit</dt><dd>#10 on TapeOut processor #101</dd></div>
+          <div><dt>Processor address</dt><dd>0x73153e5fd2Acac604D49d6ca9fea27b750718F22</dd></div>
+          <div><dt>Network</dt><dd>X Layer mainnet (chain 196)</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Every site here shares one web address, so do not publish pages that ask for wallets, passwords or other secrets.</p>
+    <p>DeWEB Launchpad and TapeOut are not audited. Use it for public pages only.</p>
+  </div>
+</footer>
+</body>
+</html>

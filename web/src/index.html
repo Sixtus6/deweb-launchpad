@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch your site: DeWEB Launchpad</title>
+<meta name="description" content="Put a folder of web pages on X Layer for free. Sign in with a wallet; you never pay or hold any crypto.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="mark ring" href="../">DeWEB Launchpad</a>
+  <span class="net" id="net">X Layer</span>
+</header>
+
+<main class="wrap">
+  <h1>Launch your site</h1>
+  <p class="lede">Four steps. You sign a free message; the Launchpad pays the small network fee.</p>
+
+  <ol class="steps">
+    <li class="step" id="step-wallet">
+      <h2>Connect a wallet</h2>
+      <p class="hint">Your wallet proves which room is yours. Connecting and signing cost nothing.</p>
+      <div class="row">
+        <button class="btn ring" id="connect" type="button">Connect wallet</button>
+        <p class="status" id="wallet-status" role="status"></p>
+      </div>
+    </li>
+
+    <li class="step" id="step-files">
+      <h2>Choose your site folder</h2>
+      <p class="hint">A folder with an <code>index.html</code> at the top, up to <span id="max-size">500 KB</span>. Pages, styles and images must all be inside it: no links to outside servers.</p>
+      <label class="drop ring" id="drop" tabindex="0">
+        <input id="picker" type="file" webkitdirectory multiple hidden>
+        <span class="drop-main">Drop a folder here, or click to choose one</span>
+        <span class="drop-sub" id="drop-sub">Nothing chosen yet</span>
+      </label>
+      <div class="report" id="report" aria-live="polite"></div>
+    </li>
+
+    <li class="step" id="step-name">
+      <h2>Name your room</h2>
+      <p class="hint">Your site will live at <span class="url">10-2-101.tapekit.org/<b id="url-name">your-name</b>/</span></p>
+      <div class="label-row">
+        <input class="tape-input ring" id="name" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="32" placeholder="your-name" aria-describedby="name-status">
+        <span class="slash">/</span>
+      </div>
+      <p class="status" id="name-status" role="status">3 to 32 characters: lowercase letters, numbers and dashes.</p>
+    </li>
+
+    <li class="step" id="step-launch">
+      <h2>Sign and launch</h2>
+      <p class="hint">Your wallet will show what you sign: your room's name and a fingerprint of your files.</p>
+      <button class="btn btn-big ring" id="launch" type="button" disabled>Sign and launch</button>
+      <p class="status" id="launch-status" role="status"></p>
+      <div class="progress" id="progress" hidden>
+        <ol class="stages">
+          <li id="stage-sign"><span class="dot" aria-hidden="true"></span>Sign in your wallet</li>
+          <li id="stage-send"><span class="dot" aria-hidden="true"></span>Send to the Launchpad</li>
+          <li id="stage-chain"><span class="dot" aria-hidden="true"></span>Write to X Layer <span class="elapsed" id="elapsed"></span></li>
+        </ol>
+        <div class="tape-track" aria-hidden="true"><div class="tape-roll"></div></div>
+        <p class="caption" id="caption" aria-live="polite"></p>
+      </div>
+      <div class="result" id="result" aria-live="polite" hidden></div>
+    </li>
+  </ol>
+</main>
+
+<footer class="wrap">
+  <p>Every site here shares one web address, so do not publish pages that ask for wallets, passwords or other secrets. Not audited: public pages only.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

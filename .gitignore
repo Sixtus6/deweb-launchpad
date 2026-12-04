@@ -1,0 +1,7 @@
+.env
+node_modules/
+
+# build output (rebuilt from source)
+contracts/cache/
+contracts/out/
+web/dist/
