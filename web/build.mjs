@@ -1,4 +1,5 @@
-// Bundles the website into plain files in dist/: index.html, style.css, app.js.
+// Bundles the website into plain files in dist/: index.html, style.css, app.js (the Launchpad page)
+// and home.js (the "Contact us" form of the main page, which loads it from launchpad/home.js).
 // With --serve it also builds the owner's inbox page (inbox.html, inbox.js), which is never part of a production build:
 // it holds a decryption key, so it must not be published into the shared container.
 // Everything the page needs is inside those files (no outside scripts or fonts), as DeWEB requires.
@@ -22,7 +23,7 @@ const copyStatic = () => {
 };
 
 const options = {
-  entryPoints: serve ? { app: "src/app.ts", inbox: "src/inbox.ts" } : { app: "src/app.ts" },
+  entryPoints: serve ? { app: "src/app.ts", home: "src/home.ts", inbox: "src/inbox.ts" } : { app: "src/app.ts", home: "src/home.ts" },
   bundle: true,
   minify: !serve,
   sourcemap: serve,

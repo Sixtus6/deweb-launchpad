@@ -135,6 +135,57 @@
   .proof dt { font: 600 .95rem/1.2 var(--sign); color: var(--ink-soft); }
   .proof dd { margin: .2rem 0 0; overflow-wrap: anywhere; }
 
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .top nav { display: flex; gap: 1.25rem; font: 600 .98rem/1 var(--sign); }
+
+  /* ================= plans ================= */
+  .sub { color: var(--ink-soft); max-width: 38rem; margin: -.75rem 0 2.25rem; }
+  .plans { display: grid; gap: 1.25rem; align-items: stretch; }
+  @media (min-width: 56rem) { .plans { grid-template-columns: repeat(3, 1fr); } }
+  .plan {
+    position: relative; display: flex; flex-direction: column;
+    background: #fff; border: 1px solid #cfd5db; border-radius: .9rem;
+    padding: 1.6rem 1.5rem 1.5rem;
+  }
+  .plan .tape { align-self: flex-start; font-size: 1.15rem; margin-bottom: 1rem; }
+  .plan h3 { font: 700 1.45rem/1.15 var(--sign); margin: 0 0 .2rem; }
+  .plan .for { margin: 0 0 1.1rem; color: var(--ink-soft); }
+  .price { font: 700 2.2rem/1 var(--sign); margin: 0 0 .3rem; }
+  .price small { font: 500 1rem/1.3 var(--body); color: var(--ink-soft); }
+  .plan .terms { font-size: .9rem; color: var(--ink-soft); margin: 0 0 1.25rem; min-height: 2.6em; }
+  .plan ul { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: .55rem; align-content: start; flex: 1; }
+  .plan li { padding-left: 1.6rem; position: relative; }
+  .plan li::before { content: ""; position: absolute; left: .1rem; top: .45em; width: .7rem; height: .4rem; border: solid var(--ink); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+  .plan .go { text-align: center; }
+  .plan .ghost { background: #fff; color: var(--ink); box-shadow: 0 3px 0 var(--ink); outline: 2px solid var(--ink); outline-offset: -2px; }
+  .plan .ghost:hover { background: #f3f5f7; }
+  .plan.current { border: 2px solid var(--ink); }
+  .plan .now { position: absolute; top: -.8rem; right: 1.25rem; background: var(--ink); color: #fff; font: 600 .8rem/1 var(--sign); padding: .4rem .6rem; border-radius: .3rem; }
+  .plan.soon .price { color: var(--ink-soft); }
+  .plan.own { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .plan.own .for, .plan.own .terms, .plan.own .price small { color: #c7ced6; }
+  .plan.own li::before { border-color: var(--tape); }
+  .plan.own .cta { background: var(--tape); color: var(--ink); box-shadow: 0 3px 0 var(--tape-edge); }
+  .plan.own .cta:hover { background: #f6dd86; }
+
+  /* ================= contact ================= */
+  .contact { display: grid; gap: 2rem; }
+  @media (min-width: 52rem) { .contact { grid-template-columns: .8fr 1.2fr; } }
+  .contact .why p { color: var(--ink-soft); max-width: 26rem; }
+  .form { background: #fff; border: 1px solid #cfd5db; border-radius: .9rem; padding: 1.5rem; }
+  .form label { display: block; font: 600 .98rem/1.3 var(--sign); margin: 0 0 .35rem; }
+  .form label span { font: 400 .9rem var(--body); color: var(--ink-soft); }
+  .field { width: 100%; font: inherit; color: var(--ink); background: #fff; border: 2px solid #b9c0c8; border-radius: .45rem; padding: .6rem .75rem; margin-bottom: 1rem; }
+  .field:focus { border-color: var(--ink); outline: none; }
+  textarea.field { resize: vertical; min-height: 8rem; margin-bottom: .2rem; }
+  .count { text-align: right; font-size: .85rem; color: var(--ink-soft); margin: 0 0 .8rem; }
+  .form .cta { border: 0; cursor: pointer; }
+  .form .cta:disabled { background: #8d96a0; box-shadow: 0 3px 0 #6f7882; cursor: not-allowed; }
+  .status { margin: .8rem 0 0; color: var(--ink-soft); }
+  .status.ok { color: #2f8a55; }
+  .status.bad { color: #b3362f; }
+  .contact-result { margin: .4rem 0 0; }
+
   footer { padding: 2.5rem 0 3.5rem; color: var(--ink-soft); font-size: .95rem; border-top: 1px solid #cfd5db; }
   footer p { max-width: 42rem; margin: 0 0 .5rem; }
 
@@ -213,8 +264,9 @@
 </style>
 </head>
 <body>
-<header class="wrap">
+<header class="wrap top">
   <a class="mark ring" href="./">DeWEB Launchpad</a>
+  <nav><a class="ring" href="#plans">Plans</a><a class="ring" href="#contact">Contact</a></nav>
 </header>
 
 <main>
@@ -296,6 +348,86 @@
       </div>
     </div>
   </section>
+
+  <section class="band" id="plans" aria-labelledby="plans-title">
+    <div class="wrap">
+      <h2 class="title" id="plans-title">Plans</h2>
+      <p class="sub">Every wallet starts on Free. Need more room, or a building all to yourself? Pick the plan that fits.</p>
+      <div class="plans">
+        <article class="plan current">
+          <span class="now">Default</span>
+          <span class="tape">a room</span>
+          <h3>Free</h3>
+          <p class="for">For a personal page, a portfolio or a small project.</p>
+          <p class="price">0 OKB</p>
+          <p class="terms">We pay the network fees. You only sign.</p>
+          <ul>
+            <li>One site per wallet</li>
+            <li>Up to 500 KB of files</li>
+            <li>5 updates a day, same link</li>
+            <li>Lives at 10-2-101.tapekit.org/your-name/</li>
+          </ul>
+          <a class="cta go ring" href="launchpad/">Launch free</a>
+        </article>
+
+        <article class="plan soon">
+          <span class="tape">a bigger room</span>
+          <h3>Pro</h3>
+          <p class="for">For sites that grow and change often.</p>
+          <p class="price">Coming soon</p>
+          <p class="terms">Same building, more space. Join the list and we will tell you first.</p>
+          <ul>
+            <li>Bigger sites: images, docs, small games</li>
+            <li>More updates every day</li>
+            <li>We still pay the network fees</li>
+            <li>Your link stays the same</li>
+          </ul>
+          <a class="cta go ghost ring" href="#contact" data-topic="Pro plan">Join the waitlist</a>
+        </article>
+
+        <article class="plan own">
+          <span class="tape">your own building</span>
+          <h3>Dedicated</h3>
+          <p class="for">For apps and teams that need their own address.</p>
+          <p class="price">0.08 OKB <small>+ setup</small></p>
+          <p class="terms">The 0.08 OKB is X Layer&#39;s container fee. Setup is quoted when you write to us.</p>
+          <ul>
+            <li>Your own circuit, container and .tape name</li>
+            <li>Nothing shared, so wallet apps are fine</li>
+            <li>No Launchpad limits; you pay your own gas</li>
+            <li>Your own encrypted TapeSend inbox</li>
+          </ul>
+          <a class="cta go ring" href="#contact" data-topic="Dedicated plan: my own container">Ask for your building</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="contact" aria-labelledby="contact-title">
+    <div class="wrap contact">
+      <div class="why">
+        <h2 class="title" id="contact-title">Contact us</h2>
+        <p>Ask for a Dedicated building, join the Pro list, or just ask a question.</p>
+        <p>Your message is encrypted in this browser and delivered on X Layer through TapeSend. Only we can read it. No wallet or crypto needed.</p>
+      </div>
+      <div class="form">
+        <label for="contact-topic">About</label>
+        <select class="field ring" id="contact-topic">
+          <option>Dedicated plan: my own container</option>
+          <option>Pro plan</option>
+          <option>Something else</option>
+        </select>
+        <label for="contact-body">Your message</label>
+        <textarea class="field ring" id="contact-body" rows="5" placeholder="What would you like?"></textarea>
+        <p class="count" id="contact-count"></p>
+        <label for="contact-reach">How we can reach you <span>(optional: Telegram, X or email)</span></label>
+        <input class="field ring" id="contact-reach" type="text" maxlength="120" autocomplete="off" placeholder="@yourname">
+        <button class="cta ring" id="contact-send" type="button" disabled>Send encrypted message</button>
+        <p class="status" id="contact-status" role="status">Loading…</p>
+        <p class="contact-result" id="contact-result" hidden></p>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -304,5 +436,6 @@
     <p>DeWEB Launchpad and TapeOut are not audited. Use it for public pages only.</p>
   </div>
 </footer>
+<script type="module" src="launchpad/home.js"></script>
 </body>
 </html>

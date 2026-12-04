@@ -7,7 +7,6 @@ import { recoverRequestSigner, requestDomain, requestTypes, SignableRequest } fr
 import { fromDrop, fromPicker } from "./folder";
 import { getLimits, getOwner, getSite, getStatus, Limits, postLaunch, RELAYER_URL, Status } from "./relayer";
 import { connect, disconnect, ensureXLayer, findWallet, short } from "./wallet";
-import { startContact } from "./contact";
 
 type Hex = `0x${string}`;
 
@@ -435,4 +434,3 @@ const start = async () => {
 };
 
 start();
-startContact();

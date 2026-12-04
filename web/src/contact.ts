@@ -84,6 +84,7 @@ export const startContact = async () => {
   try {
     setup = await getContactSetup();
     if (!setup.canSend) say(`Messages are paused: ${setup.problems.join("; ")}.`, "bad");
+    else say("");
   } catch (error: any) {
     say(`Messages are unavailable: ${error?.message ?? error}`, "bad");
   }
