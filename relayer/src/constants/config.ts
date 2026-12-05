@@ -39,7 +39,7 @@ export const ServiceConfig = {
   chain: {
     rpcUrl: process.env.RPC_URL ?? "https://rpc.xlayer.tech",
     chainId: parseNumber(process.env.CHAIN_ID, 196),
-    launchpadAddress: process.env.LAUNCHPAD_ADDRESS ?? "0x4F30F16cAd309Ba59dCfF3971A8e43B9A2F8C16b",
+    launchpadAddress: process.env.LAUNCHPAD_ADDRESS ?? "0x8385eA7f8040636Df7A112365b95C38D1880e903",
     circuitId: parseNumber(process.env.CIRCUIT_ID, 10),
     siteBaseUrl: process.env.SITE_BASE_URL ?? "https://10-2-101.tapekit.org",
     siteRegistryAddress: process.env.SITE_REGISTRY_ADDRESS ?? "0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6",
