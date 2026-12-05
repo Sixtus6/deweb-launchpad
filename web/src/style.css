@@ -156,7 +156,6 @@ h1 { font: 700 clamp(2rem, 5vw, 2.8rem)/1.05 var(--sign); margin: 2.5rem 0 .75re
 .result li { overflow-wrap: anywhere; }
 .result .small { font-size: .9rem; color: var(--ink-soft); }
 
-footer { padding-block: 2.5rem 3.5rem; color: var(--ink-soft); font-size: .95rem; }
 
 @media (max-width: 34rem) {
   .step { padding: 1.25rem 1.1rem 1.25rem 3.6rem; }
@@ -194,3 +193,7 @@ textarea.field { resize: vertical; min-height: 7rem; }
 .plan-name { display: inline-block; font: 600 .85rem/1 var(--sign); padding: .3rem .55rem; border-radius: .3rem; background: #fff; border: 1px solid #b9c0c8; margin-right: .35rem; }
 .pro.is-pro { background: #fff8de; border-color: var(--tape-edge); }
 .pro.is-pro .plan-name { background: var(--tape); border-color: var(--tape-edge); }
+
+/* ---- share the new site ---- */
+.result .share-row { margin: .8rem 0 .2rem; }
+.result .share { display: inline-flex; align-items: center; text-decoration: none; }

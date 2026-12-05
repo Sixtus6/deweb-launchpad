@@ -355,6 +355,25 @@ const el = (tag: string, text?: string, cls?: string) => {
   return e;
 };
 
+/** A link that opens X (Twitter) with a ready-made post about the site; the user only presses Post. */
+const shareOnX = (siteUrl: string, updated: boolean, proofTx?: string): HTMLAnchorElement => {
+  const lines = [
+    `Just ${updated ? "updated" : "launched"} my website fully onchain on @XLayerOfficial with DeWEB Launchpad.`,
+    "Free to launch, no server, built on @TapeOutWorld.",
+    "",
+    `Site: ${siteUrl}`,
+  ];
+  if (proofTx) lines.push(`Proof: ${EXPLORER_TX}${proofTx}`); // the "published" transaction: anyone can check it
+  const intent = new URL("https://x.com/intent/tweet");
+  intent.searchParams.set("text", lines.join("\n"));
+  intent.searchParams.set("hashtags", "XLayer");
+  const a = el("a", "Share on X", "btn share ring") as HTMLAnchorElement;
+  a.href = intent.toString();
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  return a;
+};
+
 const showResult = (kind: "live" | "refused", build: (box: HTMLElement) => void) => {
   const box = $("result");
   box.replaceChildren();
@@ -443,7 +462,9 @@ const onLaunch = async () => {
         a.href = d.url;
         a.target = "_blank";
         a.rel = "noopener";
-        box.append(h, a, el("p", "Every file was read back from the blockchain and matched what you signed. Upload again from this wallet to update it at the same link.", "small"), txList(d.transactions));
+        const actions = el("div", undefined, "share-row");
+        actions.append(shareOnX(d.url, action === 1, d.transactions?.finish));
+        box.append(h, a, actions, el("p", "Every file was read back from the blockchain and matched what you signed. Upload again from this wallet to update it at the same link.", "small"), txList(d.transactions));
       });
       state.ownedFolder = r.folder;
       setName(r.folder, true);
