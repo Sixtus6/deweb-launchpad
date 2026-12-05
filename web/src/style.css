@@ -187,3 +187,10 @@ textarea.field { resize: vertical; min-height: 7rem; }
 .message h3 { margin: .3rem 0 .2rem; font: 600 1.05rem/1.3 var(--sign); }
 .message .body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 #read-lock { margin-left: .5rem; }
+
+/* ---- plan: Free or Pro ---- */
+.pro { margin-top: 1rem; padding: .9rem 1rem; border-radius: .6rem; background: #f6f7f8; border: 1px solid #dfe3e7; }
+.pro .plan-line { margin: 0 0 .7rem; }
+.plan-name { display: inline-block; font: 600 .85rem/1 var(--sign); padding: .3rem .55rem; border-radius: .3rem; background: #fff; border: 1px solid #b9c0c8; margin-right: .35rem; }
+.pro.is-pro { background: #fff8de; border-color: var(--tape-edge); }
+.pro.is-pro .plan-name { background: var(--tape); border-color: var(--tape-edge); }

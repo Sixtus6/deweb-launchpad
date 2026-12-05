@@ -7,6 +7,10 @@ export interface Limits {
   dailyLaunchCap: number;
   dailyUpdateCap: number;
   maxSiteBytes: number;
+  /** The contract's EIP-712 version: what wallets sign for ("1" on v1, "2" on v2). */
+  domainVersion?: string;
+  /** Pro settings (Launchpad v2); null when the live contract has no Pro. */
+  pro?: { priceWei: string; periodDays: number; maxSiteBytes: number; dailyUpdateCap: number } | null;
   launchesToday: number;
   launchesLeftToday: number;
   resetsAt: string;
@@ -33,7 +37,14 @@ const get = async <T>(path: string): Promise<T> => {
 
 export const getStatus = () => get<Status>("/status");
 export const getLimits = () => get<Limits>("/limits");
-export const getOwner = (address: string) => get<{ folder: string | null; url: string | null }>(`/owner/${address}`);
+/** A wallet's plan right now. */
+export interface Plan {
+  pro: boolean;
+  proUntil: number;
+  maxSiteBytes: number;
+  dailyUpdateCap: number;
+}
+export const getOwner = (address: string) => get<{ folder: string | null; url: string | null; plan?: Plan }>(`/owner/${address}`);
 export const getSite = (folder: string) => get<{ taken: boolean; owner: string | null; url: string | null }>(`/site/${folder}`);
 
 export interface LaunchBody {

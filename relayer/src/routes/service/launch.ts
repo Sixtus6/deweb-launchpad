@@ -46,7 +46,7 @@ export default class Launch {
     try {
       // 1. the files themselves
       const files: SiteFile[] = body.files.map((f: { path: string; data: string }) => ({ path: f.path, bytes: new Uint8Array(Buffer.from(f.data, "base64")) }));
-      const { maxSiteBytes } = await getLaunchpadReader().getLimits();
+      const { maxSiteBytes } = await getLaunchpadReader().account(r.user); // 500 KB, or more on Pro
       const check = checkSite(files, maxSiteBytes);
       if (!check.ok) return Echo.Error(this.res, { stage: "check", errors: check.errors, warnings: check.warnings });
 

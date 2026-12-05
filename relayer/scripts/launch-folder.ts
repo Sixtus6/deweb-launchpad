@@ -72,7 +72,8 @@ async function main() {
 
   // 2. check the files
   const files = readTree(dir);
-  const check = checkSite(files, limits.maxSiteBytes);
+  const owner = await getJson(`${relayer}/owner/${user}`); // this wallet's own limit (Pro: bigger)
+  const check = checkSite(files, owner.plan?.maxSiteBytes ?? limits.maxSiteBytes);
   for (const w of check.warnings) console.log(`warning:  ${w.path}: ${w.problem}`);
   if (!check.ok) stop(check.errors.map((e) => `${e.path}: ${e.problem}`).join("\n         "));
   console.log(`files:    ${check.files.length} file(s), ${check.totalBytes} bytes, all checks passed`);
@@ -88,7 +89,7 @@ async function main() {
     nonce: BigInt(Date.now()),
     deadline: BigInt(Math.floor(Date.now() / 1000) + 3600),
   };
-  const digest = requestDigest(r, status.chainId, status.launchpad);
+  const digest = requestDigest(r, status.chainId, status.launchpad, limits.domainVersion ?? "1");
   console.log(`digest:   ${digest}`);
   console.log(`signing with Foundry account "${account}" (it asks for that account's password)...`);
 
@@ -96,7 +97,7 @@ async function main() {
   const signed = spawnSync("cast", ["wallet", "sign", "--no-hash", "--account", account, digest], { stdio: ["inherit", "pipe", "inherit"], encoding: "utf8" });
   const signature = signed.stdout.trim().split(/\s+/).pop() as Hex;
   if (signed.status !== 0 || !/^0x[0-9a-fA-F]{130}$/.test(signature)) stop("signing failed");
-  const signer = await recoverRequestSigner(r, status.chainId, status.launchpad, signature);
+  const signer = await recoverRequestSigner(r, status.chainId, status.launchpad, signature, limits.domainVersion ?? "1");
   if (signer.toLowerCase() !== user.toLowerCase()) stop(`that account is ${signer}, not ${user}`);
 
   // 5. hand it to the relayer, which pays the gas

@@ -9,8 +9,13 @@ export const xLayer = defineChain({
   rpcUrls: { default: { http: [ServiceConfig.chain.rpcUrl] } },
 });
 
-/** Only the Launchpad functions the relayer reads (see contracts/src/Launchpad.sol). */
+/** Only the Launchpad functions the relayer reads (contracts/src/Launchpad.sol and LaunchpadV2.sol). */
 export const launchpadAbi = parseAbi([
+  "function eip712Domain() view returns (bytes1 fields, string name, string version, uint256 chainId, address verifyingContract, bytes32 salt, uint256[] extensions)",
+  "function proPrice() view returns (uint256)",
+  "function proMaxSiteBytes() view returns (uint32)",
+  "function proDailyUpdateCap() view returns (uint32)",
+  "function proUntil(address user) view returns (uint64)",
   "function ownerOfFolder(string folder) view returns (address)",
   "function siteOf(address user) view returns (string)",
   "function dailyLaunchCap() view returns (uint32)",
@@ -26,10 +31,30 @@ export interface ChainReader {
   getBlock(): Promise<{ timestamp: bigint }>;
 }
 
+/** Pro settings of Launchpad v2; null on v1, which has no Pro. */
+export interface ProTerms {
+  priceWei: string;
+  periodDays: number;
+  maxSiteBytes: number;
+  dailyUpdateCap: number;
+}
+
 export interface Limits {
   dailyLaunchCap: number;
   dailyUpdateCap: number;
   maxSiteBytes: number;
+  /** The contract's EIP-712 version ("1" on v1, "2" on v2): what wallets must sign for. */
+  domainVersion: string;
+  pro: ProTerms | null;
+}
+
+/** One wallet's plan and limits right now. */
+export interface AccountPlan {
+  pro: boolean;
+  /** Unix time Pro ends (0 if never bought). */
+  proUntil: number;
+  maxSiteBytes: number;
+  dailyUpdateCap: number;
 }
 
 const SECONDS_PER_DAY = 86_400n;
@@ -64,14 +89,49 @@ export class LaunchpadReader {
 
   async getLimits(): Promise<Limits> {
     if (!this.limits) {
-      const [launch, update, bytes] = await Promise.all([
+      const [launch, update, bytes, domain] = await Promise.all([
         this.read<number>("dailyLaunchCap"),
         this.read<number>("dailyUpdateCap"),
         this.read<number>("maxSiteBytes"),
+        this.read<readonly unknown[]>("eip712Domain"),
       ]);
-      this.limits = { dailyLaunchCap: Number(launch), dailyUpdateCap: Number(update), maxSiteBytes: Number(bytes) };
+      this.limits = {
+        dailyLaunchCap: Number(launch),
+        dailyUpdateCap: Number(update),
+        maxSiteBytes: Number(bytes),
+        domainVersion: String(domain[2]),
+        pro: await this.readPro(),
+      };
     }
     return this.limits;
+  }
+
+  /** v2's Pro settings; v1 has no such functions, so it answers null. */
+  private async readPro(): Promise<ProTerms | null> {
+    try {
+      const [price, bytes, cap] = await Promise.all([
+        this.read<bigint>("proPrice"),
+        this.read<number>("proMaxSiteBytes"),
+        this.read<number>("proDailyUpdateCap"),
+      ]);
+      return { priceWei: BigInt(price).toString(), periodDays: 30, maxSiteBytes: Number(bytes), dailyUpdateCap: Number(cap) };
+    } catch {
+      return null;
+    }
+  }
+
+  /** A wallet's plan, judged by the chain's own clock like the contract does. */
+  async account(user: `0x${string}`): Promise<AccountPlan> {
+    const limits = await this.getLimits();
+    if (!limits.pro) return { pro: false, proUntil: 0, maxSiteBytes: limits.maxSiteBytes, dailyUpdateCap: limits.dailyUpdateCap };
+    const [until, block] = await Promise.all([this.read<bigint>("proUntil", [user]), this.client.getBlock()]);
+    const pro = BigInt(until) > block.timestamp;
+    return {
+      pro,
+      proUntil: Number(until),
+      maxSiteBytes: pro ? limits.pro.maxSiteBytes : limits.maxSiteBytes,
+      dailyUpdateCap: pro ? limits.pro.dailyUpdateCap : limits.dailyUpdateCap,
+    };
   }
 
   /** The contract's "day": the chain's latest block time divided by 86,400 (days since 1970, UTC). */

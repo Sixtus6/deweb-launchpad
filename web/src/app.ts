@@ -3,9 +3,9 @@
 import { checkSite, SiteCheck, SiteFile } from "../../relayer/src/lib/site/checkSite";
 import { buildManifest } from "../../relayer/src/lib/site/manifest";
 import { isValidFolder } from "../../relayer/src/lib/site/names";
-import { recoverRequestSigner, requestDomain, requestTypes, SignableRequest } from "../../relayer/src/lib/site/request";
+import { encodeBuyPro, recoverRequestSigner, requestDomain, requestTypes, SignableRequest } from "../../relayer/src/lib/site/request";
 import { fromDrop, fromPicker } from "./folder";
-import { getLimits, getOwner, getSite, getStatus, Limits, postLaunch, RELAYER_URL, Status } from "./relayer";
+import { getLimits, getOwner, getSite, getStatus, Limits, Plan, postLaunch, RELAYER_URL, Status } from "./relayer";
 import { connect, disconnect, ensureXLayer, findWallet, short } from "./wallet";
 
 type Hex = `0x${string}`;
@@ -18,11 +18,16 @@ const state: {
   limits: Limits | null;
   address: Hex | null;
   ownedFolder: string | null; // the wallet's existing site, if any (then this is an update)
+  plan: Plan | null; // the wallet's plan (Free or Pro) and its limits
   files: SiteFile[];
   check: SiteCheck | null;
   name: string;
   nameOk: boolean;
-} = { status: null, busy: false, limits: null, address: null, ownedFolder: null, files: [], check: null, name: "", nameOk: false };
+} = { status: null, busy: false, limits: null, address: null, ownedFolder: null, plan: null, files: [], check: null, name: "", nameOk: false };
+
+/** The largest site this wallet may publish: 500 KB, or more on Pro. */
+const maxBytes = () => state.plan?.maxSiteBytes ?? state.limits?.maxSiteBytes ?? 500_000;
+const domainVersion = () => state.limits?.domainVersion ?? "1";
 
 const setStatus = (id: string, text: string, tone: "" | "ok" | "bad" = "") => {
   const el = $(id);
@@ -31,7 +36,8 @@ const setStatus = (id: string, text: string, tone: "" | "ok" | "bad" = "") => {
 };
 
 // 1 KB = 1,000 bytes, matching "500 KB" (500,000 bytes) everywhere else.
-const kb = (bytes: number) => (bytes < 1000 ? `${bytes} bytes` : `${(bytes / 1000).toFixed(bytes < 10_000 ? 1 : 0)} KB`);
+const kb = (bytes: number) =>
+  bytes < 1000 ? `${bytes} bytes` : bytes >= 1_000_000 ? `${+(bytes / 1_000_000).toFixed(2)} MB` : `${(bytes / 1000).toFixed(bytes < 10_000 ? 1 : 0)} KB`;
 
 /** Updates the ticks and the launch button; with keepMessage, leaves the message under the button alone. */
 const refreshReady = (keepMessage = false) => {
@@ -64,6 +70,7 @@ const onConnect = async () => {
     const owned = await getOwner(address);
     state.address = address; // only once the room details are in: step 1 ticks after this
     state.ownedFolder = owned.folder;
+    setPlan(owned.plan ?? null);
     $("connect").textContent = "Connected";
     $("disconnect").hidden = false;
     if (owned.folder) {
@@ -85,6 +92,7 @@ const forgetWallet = (message: string) => {
   const wasOwned = state.ownedFolder;
   state.address = null;
   state.ownedFolder = null;
+  setPlan(null);
   $("connect").textContent = "Connect wallet";
   $("disconnect").hidden = true;
   setStatus("wallet-status", message);
@@ -98,6 +106,76 @@ const onDisconnect = async () => {
   const wallet = findWallet();
   if (wallet) await disconnect(wallet);
   forgetWallet("Disconnected.");
+};
+
+// ---------------------------------------------------------------- plan: Free or Pro (Launchpad v2)
+const okb = (wei: string) => {
+  const s = (Number(BigInt(wei)) / 1e18).toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
+  return `${s} OKB`;
+};
+
+/** Shows the wallet's plan and the upgrade offer; re-checks chosen files against the new size limit. */
+const setPlan = (plan: Plan | null) => {
+  state.plan = plan;
+  $("max-size").textContent = kb(maxBytes());
+  if (state.files.length) onFiles(state.files);
+  const pro = state.limits?.pro;
+  const box = $("pro");
+  box.hidden = !pro || !state.address || !plan;
+  if (box.hidden || !pro || !plan) return;
+  const until = new Date(plan.proUntil * 1000).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+  $("plan-name").textContent = plan.pro ? "Pro" : "Free";
+  $("plan-text").textContent = plan.pro
+    ? `Until ${until}: sites up to ${kb(plan.maxSiteBytes)}, ${plan.dailyUpdateCap} updates a day.`
+    : `Sites up to ${kb(plan.maxSiteBytes)}, ${plan.dailyUpdateCap} updates a day. Pro: ${kb(pro.maxSiteBytes)} and ${pro.dailyUpdateCap} updates a day.`;
+  $("upgrade").textContent = plan.pro ? `Add ${pro.periodDays} days for ${okb(pro.priceWei)}` : `Upgrade to Pro: ${okb(pro.priceWei)} for ${pro.periodDays} days`;
+  box.classList.toggle("is-pro", plan.pro);
+};
+
+/** Pays for 30 days of Pro from the connected wallet (this one costs OKB; launching stays free). */
+const onUpgrade = async () => {
+  const wallet = findWallet();
+  const pro = state.limits?.pro;
+  if (!wallet || !pro || !state.address || !state.status || state.busy) return;
+  const button = $<HTMLButtonElement>("upgrade");
+  button.disabled = true;
+  const before = state.plan?.proUntil ?? 0;
+  try {
+    await ensureXLayer(wallet);
+    setStatus("upgrade-status", `Confirm the payment of ${okb(pro.priceWei)} in your wallet…`);
+    const hash = (await wallet.request({
+      method: "eth_sendTransaction",
+      params: [{ from: state.address, to: state.status.launchpad, value: `0x${BigInt(pro.priceWei).toString(16)}`, data: encodeBuyPro(state.address, 1) }],
+    })) as Hex;
+    setStatus("upgrade-status", "Payment sent. Waiting for X Layer…");
+    for (let i = 0; i < 30; i++) {
+      await new Promise((r) => setTimeout(r, 2000));
+      const owned = await getOwner(state.address);
+      if (owned.plan && owned.plan.proUntil > before) {
+        setPlan(owned.plan);
+        const link = document.createElement("a");
+        link.href = EXPLORER_TX + hash;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = "See the payment";
+        const el = $("upgrade-status");
+        el.className = "status ok";
+        el.replaceChildren("You are on Pro. ", link);
+        refreshReady();
+        return;
+      }
+    }
+    setStatus("upgrade-status", `Not confirmed yet. Check ${EXPLORER_TX}${hash} and reload.`, "bad");
+  } catch (error: any) {
+    const text = String(error?.message ?? error);
+    setStatus(
+      "upgrade-status",
+      error?.code === 4001 ? "You declined in your wallet." : /insufficient/i.test(text) ? `Not enough OKB: Pro costs ${okb(pro.priceWei)} plus a tiny network fee.` : `Not done: ${text}`,
+      "bad",
+    );
+  } finally {
+    button.disabled = false;
+  }
 };
 
 // ---------------------------------------------------------------- step 2: files
@@ -135,7 +213,7 @@ const showReport = (check: SiteCheck) => {
 
 const onFiles = (files: SiteFile[]) => {
   state.files = files;
-  state.check = checkSite(files, state.limits?.maxSiteBytes ?? 500_000);
+  state.check = checkSite(files, maxBytes());
   $("drop-sub").textContent = files.length ? `${files.length} file${files.length === 1 ? "" : "s"} chosen` : "That folder looks empty";
   showReport(state.check);
   refreshReady();
@@ -323,7 +401,7 @@ const onLaunch = async () => {
       nonce: randomNonce(),
       deadline: BigInt(Math.floor(Date.now() / 1000) + 3600),
     };
-    const domain = requestDomain(state.status.chainId, state.status.launchpad);
+    const domain = requestDomain(state.status.chainId, state.status.launchpad, domainVersion());
     const typedData = {
       types: {
         EIP712Domain: [
@@ -343,7 +421,7 @@ const onLaunch = async () => {
     progress.start();
     await ensureXLayer(wallet);
     const signature = (await wallet.request({ method: "eth_signTypedData_v4", params: [state.address, JSON.stringify(typedData)] })) as Hex;
-    const signer = await recoverRequestSigner(r, state.status.chainId, state.status.launchpad, signature);
+    const signer = await recoverRequestSigner(r, state.status.chainId, state.status.launchpad, signature, domainVersion());
     if (signer.toLowerCase() !== state.address.toLowerCase()) throw new Error("the wallet signed with a different account");
 
     progress.signed();
@@ -420,6 +498,7 @@ const start = async () => {
 
   $("name").addEventListener("input", onName);
   $("launch").addEventListener("click", onLaunch);
+  $("upgrade").addEventListener("click", onUpgrade);
 
   try {
     const [status, limits] = await Promise.all([getStatus(), getLimits()]);

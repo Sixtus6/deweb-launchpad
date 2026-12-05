@@ -42,7 +42,8 @@ const limiter = rateLimit({
 
 if (environment !== "test") app.use(morgan(ServiceConfig.logging.format));
 app.use(helmet());
-app.use(express.json({ limit: "1mb" }));
+// 2 MB: a Pro site (up to 1,000,000 bytes) arrives base64-encoded (about 1.34 MB) inside the JSON body
+app.use(express.json({ limit: "2mb" }));
 app.use(limiter);
 
 app.use(routePrefix, routes());

@@ -18,9 +18,21 @@ describe("LaunchpadReader", () => {
   it("reads the fixed limits only once", async () => {
     const chain = fakeChain({});
     const reader = new LaunchpadReader(chain);
-    expect(await reader.getLimits()).toEqual({ dailyLaunchCap: 10, dailyUpdateCap: 5, maxSiteBytes: 500000 });
+    expect(await reader.getLimits()).toEqual({ dailyLaunchCap: 10, dailyUpdateCap: 5, maxSiteBytes: 500000, domainVersion: "1", pro: null });
     await reader.getLimits();
     expect(chain.calls.filter((c) => c === "dailyLaunchCap")).toHaveLength(1);
+  });
+
+  it("judges Pro by the chain's clock: active, expired, never bought, and v1", async () => {
+    const now = 1_796_350_000n;
+    const a = "0x00000000000000000000000000000000000000aa";
+    const b = "0x00000000000000000000000000000000000000bb";
+    const v2 = new LaunchpadReader(fakeChain({ timestamp: now, v2: { proUntil: { [a]: now + 10n, [b]: now - 10n } } }));
+    expect(await v2.account(a)).toEqual({ pro: true, proUntil: Number(now + 10n), maxSiteBytes: 1000000, dailyUpdateCap: 10 });
+    expect(await v2.account(b)).toEqual({ pro: false, proUntil: Number(now - 10n), maxSiteBytes: 500000, dailyUpdateCap: 5 });
+    expect((await v2.account("0x00000000000000000000000000000000000000cc")).pro).toBe(false);
+    const v1 = new LaunchpadReader(fakeChain({}));
+    expect(await v1.account(a)).toEqual({ pro: false, proUntil: 0, maxSiteBytes: 500000, dailyUpdateCap: 5 });
   });
 
   it("uses the contract's day: block time divided by 86,400", async () => {

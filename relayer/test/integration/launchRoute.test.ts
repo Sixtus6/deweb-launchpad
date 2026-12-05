@@ -131,6 +131,31 @@ describe("POST /v2/launch", () => {
     expect(res.body.data.errors.length).toBeGreaterThan(3);
   });
 
+  it("lets a Pro wallet publish a 700 KB site on v2, and refuses it for a Free wallet", async () => {
+    const big = { path: "app.js", bytes: new Uint8Array(700_000).map((_, i) => 97 + (i % 26)) };
+    const files = [{ path: "index.html", bytes: enc('<script src="app.js"></script>') }, big];
+    const m = buildManifest(checkSite(files, 2_000_000).files);
+    const proBody = {
+      request: { action: 0, user: USER, folder: "tolu", manifestRoot: m.root, totalBytes: m.totalBytes, nonce: "1", deadline: String(Math.floor(Date.now() / 1000) + 3600) },
+      signature: SIG,
+      files: files.map((f) => ({ path: f.path, data: Buffer.from(f.bytes).toString("base64") })),
+    };
+    const now = BigInt(Math.floor(Date.now() / 1000));
+
+    setLaunchpadReader(new LaunchpadReader(fakeChain({ timestamp: now, v2: {} })));
+    setChainWriter(fakeWriter());
+    const free = await request(app).post("/v2/launch").send(proBody);
+    expect(free.status).toBe(400);
+    expect(JSON.stringify(free.body.data.errors)).toMatch(/limit is 500000/);
+
+    setLaunchpadReader(new LaunchpadReader(fakeChain({ timestamp: now, v2: { proUntil: { [USER]: now + 86_400n } } })));
+    const w = fakeWriter();
+    setChainWriter(w);
+    const pro = await request(app).post("/v2/launch").send(proBody);
+    expect(pro.status).toBe(200);
+    expect(pro.body.data.transactions.files["app.js"]).toHaveLength(Math.ceil(700_000 / 24_000)); // 30 chunks
+  });
+
   it("runs two launches one after the other, never interleaved", async () => {
     const w = fakeWriter({ sendDelayMs: 5 });
     setChainWriter(w);
