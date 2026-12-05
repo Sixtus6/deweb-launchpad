@@ -21,7 +21,8 @@ code { font-size: .95em; background: #e1e5e9; padding: .05em .3em; border-radius
 .wrap { max-width: 44rem; margin: 0 auto; padding-inline: 1.5rem; }
 
 .top { display: flex; justify-content: space-between; align-items: center; padding-block: 1.5rem; }
-.mark { font: 600 1.05rem/1 var(--sign); text-decoration: none; }
+.mark { display: block; line-height: 0; text-decoration: none; }
+.mark img { display: block; height: 30px; width: auto; }
 .net { font: 600 .9rem/1 var(--sign); color: var(--ink-soft); }
 
 h1 { font: 700 clamp(2rem, 5vw, 2.8rem)/1.05 var(--sign); margin: 2.5rem 0 .75rem; }

@@ -19,6 +19,7 @@ mkdirSync("dist", { recursive: true });
 const copyStatic = () => {
   copyFileSync("src/index.html", "dist/index.html");
   copyFileSync("src/style.css", "dist/style.css");
+  copyFileSync("src/logo.svg", "dist/logo.svg");
   if (serve) {
     copyFileSync("src/inbox.html", "dist/inbox.html");
     copyFileSync("src/inbox.css", "dist/inbox.css");

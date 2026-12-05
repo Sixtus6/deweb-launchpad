@@ -99,3 +99,7 @@ SOFTWARE.
 ## @noble/ciphers, @noble/curves, @noble/hashes
 
 npm packages (MIT, Copyright (c) Paul Miller), bundled into app.js for TapeSend encryption. Each keeps its own MIT banner comment in the built file.
+
+## Barlow Condensed (logo lettering)
+
+`src/logo.svg` draws "DeWEB" and "Launchpad" as shapes traced from Barlow Condensed (weights 800 and 600), by Jeremy Tribby, from the @fontsource/barlow-condensed 5.3.0 package. Barlow is licensed under the SIL Open Font License 1.1 (https://openfontlicense.org). No font file is included in this project; only the outlines of these letters are used in the logo.
