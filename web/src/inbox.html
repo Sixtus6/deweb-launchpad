@@ -5,40 +5,86 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inbox: DeWEB Launchpad</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="inbox.css">
 </head>
 <body>
 <header class="wrap top">
-  <span class="mark">DeWEB Launchpad: inbox</span>
-  <span class="net" id="net">X Layer</span>
+  <span class="mark">DeWEB Launchpad <span class="slash">/</span> Inbox</span>
+  <div class="account">
+    <span class="chip" id="account-chip">Not connected</span>
+    <button class="btn quiet small ring" id="inbox-disconnect" type="button" hidden>Disconnect</button>
+  </div>
 </header>
 
-<main class="wrap">
-  <h1>Your inbox</h1>
-  <p class="lede">"Contact us" messages arrive here, encrypted. Only the wallet that holds the inbox circuit can open them. This page runs only on your computer.</p>
+<main class="wrap layout">
+  <aside class="panel" aria-labelledby="box-title">
+    <p class="eyebrow-tape"><span class="tape">contact us</span></p>
+    <h1 id="box-title">Your mailbox</h1>
+    <p class="addr" id="box-addr">circuit #11@101</p>
+    <dl class="facts">
+      <div><dt>Container</dt><dd id="fact-container">…</dd></div>
+      <div><dt>Held by</dt><dd id="fact-holder">…</dd></div>
+      <div><dt>Key</dt><dd id="fact-key">…</dd></div>
+    </dl>
 
-  <section class="contact">
-    <h2>1. Connect the inbox wallet</h2>
-    <p class="hint" id="inbox-about">Loading the inbox…</p>
-    <button class="btn ring" id="inbox-connect" type="button">Connect wallet</button>
-    <p class="status" id="inbox-wallet" role="status"></p>
-  </section>
+    <div class="setup">
+      <p class="progress-text" id="progress-text">0 of 3 done</p>
+      <div class="bar" aria-hidden="true"><span id="progress-bar"></span></div>
+      <ol class="checklist">
+        <li class="task" id="task-connect">
+          <span class="tick" aria-hidden="true"></span>
+          <div>
+            <h2>Connect the inbox wallet</h2>
+            <p class="hint">The wallet that holds circuit #11.</p>
+            <div class="row">
+              <button class="btn ring" id="inbox-connect" type="button">Connect wallet</button>
+              <button class="btn quiet ring" id="inbox-switch" type="button" hidden>Use another account</button>
+            </div>
+            <p class="status" id="inbox-wallet" role="status"></p>
+          </div>
+        </li>
+        <li class="task" id="task-key">
+          <span class="tick" aria-hidden="true"></span>
+          <div>
+            <h2>Create your inbox key</h2>
+            <p class="hint">Once only. Two free signatures, then one small transaction that publishes the public half on the DeWEB Hub.</p>
+            <div class="row"><button class="btn ring" id="key-create" type="button">Create my inbox key</button></div>
+            <p class="status" id="key-status" role="status"></p>
+          </div>
+        </li>
+        <li class="task" id="task-unlock">
+          <span class="tick" aria-hidden="true"></span>
+          <div>
+            <h2>Unlock your messages</h2>
+            <p class="hint">One free signature per visit. The key stays in this tab only.</p>
+            <div class="row"><button class="btn ring" id="read-open" type="button">Unlock and read</button></div>
+          </div>
+        </li>
+      </ol>
+    </div>
+    <p class="fine">This page runs only on your computer. Anyone who gets your key signature could read your messages, so sign it only here.</p>
+  </aside>
 
-  <section class="contact" id="key-section" hidden>
-    <h2>2. Create your inbox key (once)</h2>
-    <p class="hint">Your wallet signs the same TapeSend text twice (free), and the key is made from that signature. Then one small transaction from this wallet publishes the public half on the DeWEB Hub, so visitors can seal messages to you. Anyone who gets that signature could read your messages, so sign it only here.</p>
-    <button class="btn ring" id="key-create" type="button">Create my inbox key</button>
-    <p class="status" id="key-status" role="status"></p>
-  </section>
-
-  <section class="contact" id="read-section" hidden>
-    <h2>Messages</h2>
-    <p class="hint">Sign once (free) to unlock this session. The key stays in this tab's memory and is gone when you lock or close it.</p>
-    <button class="btn ring" id="read-open" type="button">Unlock and read</button>
-    <button class="btn btn-quiet ring" id="read-lock" type="button" hidden>Lock</button>
+  <section class="mail" aria-labelledby="mail-title">
+    <div class="mail-head">
+      <h2 id="mail-title">Messages <span class="count" id="mail-count"></span></h2>
+      <button class="btn quiet small ring" id="read-lock" type="button" hidden>Lock</button>
+    </div>
     <p class="status" id="read-status" role="status"></p>
+
+    <div class="empty" id="mail-locked">
+      <div class="lock" aria-hidden="true"></div>
+      <h3>Your messages are locked</h3>
+      <p>They are stored on X Layer, encrypted to your inbox key. Finish the steps on the left to read them here.</p>
+    </div>
+    <div class="empty" id="mail-empty" hidden>
+      <div class="lock open" aria-hidden="true"></div>
+      <h3>No messages yet</h3>
+      <p>When someone writes on the Contact us form, it arrives here.</p>
+    </div>
+
     <ol class="messages" id="messages"></ol>
-    <button class="btn btn-quiet ring" id="read-more" type="button" hidden>Older messages</button>
+    <button class="btn quiet ring more" id="read-more" type="button" hidden>Older messages</button>
   </section>
 </main>
 <script type="module" src="inbox.js"></script>
