@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Block Stacker</title>
+<meta name="description" content="Drop the sliding blocks and build the tallest tower. Stored on X Layer.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="game">
+  <canvas id="board" aria-label="Block Stacker game"></canvas>
+  <div class="hud" aria-live="polite">
+    <p class="score" id="score">0</p>
+    <p class="best">Best <span id="best">0</span></p>
+  </div>
+  <p class="combo" id="combo" aria-live="polite"></p>
+
+  <section class="panel" id="start">
+    <h1>Block Stacker</h1>
+    <p>Drop each sliding block onto the tower. Anything hanging over the edge is cut off, so the blocks get smaller. Land one exactly on top for a perfect drop.</p>
+    <button class="play" id="play" type="button">Play</button>
+    <p class="keys">Tap, click or press Space</p>
+  </section>
+
+  <section class="panel" id="over" hidden>
+    <h2>Tower fell</h2>
+    <p class="final">Height <b id="final">0</b></p>
+    <p class="new-best" id="new-best" hidden>New best!</p>
+    <button class="play" id="again" type="button">Play again</button>
+    <p class="keys">Tap, click or press Space</p>
+  </section>
+</main>
+<script src="game.js"></script>
+</body>
+</html>

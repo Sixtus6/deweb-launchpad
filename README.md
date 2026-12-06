@@ -2,7 +2,15 @@
 
 Free static-site hosting on **X Layer DeWEB**. Pick a folder, sign one message with your wallet (free), and your site is written 100% on chain at `https://10-2-101.tapekit.org/<your-name>/`. A **TapeOut circuit** decides every launch and update; a relayer pays the gas.
 
-Need more? The main page lists three plans (Free, Pro, Dedicated) and a **Contact us** form whose messages are encrypted in the browser and delivered on chain through **TapeSend**, so only the owner can read them.
+Need more? **Pro** (0.05 OKB per 30 days, paid on chain) gives sites up to 1 MB and 10 updates a day. **Dedicated** gives a customer their own circuit and container. The main page also has a **Contact us** form whose messages are encrypted in the browser and delivered on chain through **TapeSend**, so only the owner can read them.
+
+**What you can do on the Launchpad page**
+
+- **Preview your site before launching.** Pick a folder and see it running in a sealed frame, on desktop or phone width. Nothing is uploaded or signed until you launch.
+- **Launch or update for free.** One wallet signature (no gas); the relayer pays and the circuit decides.
+- **Upgrade to Pro** from the same page, paid in OKB from your wallet.
+- **Share on X** after a launch: a ready-made post with your link and the on-chain proof.
+- **Collect to treasury** (owner only): sweep Pro payments from the contract to the treasury wallet in one click.
 
 Built for **X Layer TapeOut Accelerate** (OKX Build X Series).
 
@@ -12,7 +20,7 @@ Built for **X Layer TapeOut Accelerate** (OKX Build X Series).
 |---|---|
 | Launchpad (the app) | https://10-2-101.tapekit.org/launchpad/ |
 | Main page (plans and Contact us) | https://10-2-101.tapekit.org/ |
-| Example site | https://10-2-101.tapekit.org/freshdiet/ |
+| Example sites | https://10-2-101.tapekit.org/freshdiet/ · a game: https://10-2-101.tapekit.org/stacker/ · a 740 KB Pro site: https://10-2-101.tapekit.org/pro-gallery/ |
 | Relayer status (live JSON) | https://deweb-relayer.duckdns.org/v2/status |
 | DeWEB name | `10.2.101.tape` |
 | Source code | https://github.com/Sixtus6/deweb-launchpad |
@@ -26,7 +34,8 @@ The Launchpad website itself (`launchpad/`) was launched **through the Launchpad
 | Network | X Layer mainnet, chain ID `196` |
 | Processor | [`0x73153e5fd2Acac604D49d6ca9fea27b750718F22`](https://www.oklink.com/x-layer/address/0x73153e5fd2Acac604D49d6ca9fea27b750718F22) (processor #101) |
 | Circuit ID | **`10`** |
-| Launchpad contract | [`0x4F30F16cAd309Ba59dCfF3971A8e43B9A2F8C16b`](https://www.oklink.com/x-layer/address/0x4F30F16cAd309Ba59dCfF3971A8e43B9A2F8C16b) |
+| Launchpad contract (live, v2 with Pro) | [`0x8385eA7f8040636Df7A112365b95C38D1880e903`](https://www.oklink.com/x-layer/address/0x8385eA7f8040636Df7A112365b95C38D1880e903) |
+| Launchpad v1 (retired; v2 still reads its records) | [`0x4F30F16cAd309Ba59dCfF3971A8e43B9A2F8C16b`](https://www.oklink.com/x-layer/address/0x4F30F16cAd309Ba59dCfF3971A8e43B9A2F8C16b) |
 | DeWEB container (circuit #10's ERC-6551 account) | [`0x985221C6757805a67DA97b727D3d62de02fBDD79`](https://www.oklink.com/x-layer/address/0x985221C6757805a67DA97b727D3d62de02fBDD79) |
 | Contact us circuits | inbox **#11**, mailroom **#12** (1 NAND each, on processor #101) |
 | TapeOut and ecosystem features used | NAND transistors (ERC-1155), `tapeout` to an ERC-721 circuit, on-chain `eval`, ERC-6551 containers, DeWEB SiteRegistry, DomainBinding (`.tape` name), TapeKit gateway (`tapekit.org`), **TapeSend** (DeWEB Hub, TAP-10 sealed messages) |
@@ -49,7 +58,7 @@ One shared container holds every site, one folder per wallet. The Launchpad cont
   relayer (off chain, pays gas)  -- 3. re-checks everything, then sends:
      |
      v
-  Launchpad contract  0x4F30...C16b
+  Launchpad contract v2  0x8385...e903
      |  4. verifies the signature, builds 7 input bits
      |  5. asks circuit #10:  processor.eval(10, inputs)  -> YES / NO + reason
      |  6. writes each file only if it matches the signed Merkle root (24,000-byte chunks)
@@ -61,13 +70,19 @@ One shared container holds every site, one folder per wallet. The Launchpad cont
 
 **Every decision is public.** The contract emits a `Decision` event for every YES and NO, with the reason.
 
+**Big sites keep going.** A 1 MB site is about 40 transactions. The public X Layer RPC is served by several nodes, and one can be a block behind the node that confirmed the last chunk; a check there sees old state. The relayer therefore waits until its node has the last block, and retries a failed check (1 to 5 seconds) before it gives up. Nothing is sent until a check passes, so retries cost no gas.
+
 ## Plans
 
 | Plan | What you get | Status |
 |---|---|---|
 | **Free** (default) | One site per wallet, up to 500 KB, 5 updates a day, at `10-2-101.tapekit.org/your-name/`. We pay the gas. | Live |
-| **Pro** | Bigger sites and more updates in the same shared container. | Coming soon (waitlist through Contact us) |
+| **Pro** | Sites up to 1 MB and 10 updates a day, same link. **0.05 OKB per 30 days**, paid from your wallet on the Launchpad page; we still pay the gas. Back to Free limits when it ends. | Live |
 | **Dedicated** | Your own circuit, container and `.tape` name: nothing shared, so wallet apps are fine, plus your own TapeSend inbox. We set it up with the scripts in `contracts/script/` and hand you the NFT. | Available on request: 0.08 OKB container fee + setup |
+
+**How Pro works on chain.** `buyPro(user, periods)` on the v2 contract takes exactly 0.05 OKB per 30-day period (up to 12) and extends from the current expiry. For a Pro wallet the contract only changes the size limit and the update limit it feeds the circuit; circuit #10 still makes every decision.
+
+**Where the money goes.** Payments stay in the contract until `withdraw()` is called. Anyone may call it, but it always pays the fixed treasury [`0x4b1c417C9C615dC1123B9aDB8143364A17F8A18E`](https://www.oklink.com/x-layer/address/0x4b1c417C9C615dC1123B9aDB8143364A17F8A18E) (set at deploy, cannot change). The treasury wallet sees a **Collect to treasury** button on the Launchpad page. Collecting in one step, instead of forwarding each payment, means a purchase can never fail because a transfer did.
 
 ## Contact us (TapeSend)
 
@@ -102,7 +117,7 @@ The launch rule is a circuit of **67 NAND gates**, built in Solidity (`contracts
 | 3 | `folderTaken`: someone else owns this folder name |
 | 4 | `ownsFolder`: this wallet owns this folder |
 | 5 | `dailyCapHit`: today's launch limit is reached |
-| 6 | `updateCapHit`: today's update limit for this site is reached |
+| 6 | `updateCapHit`: today's update limit for this site is reached (5 a day, 10 for a Pro wallet) |
 
 **4 outputs:** bit 0 = allow, bits 1–3 = reason.
 
@@ -137,7 +152,9 @@ cast call 0x73153e5fd2Acac604D49d6ca9fea27b750718F22 "ownerOf(uint256)(address)"
 
 | | Address |
 |---|---|
-| Launchpad contract | [`0x4F30F16cAd309Ba59dCfF3971A8e43B9A2F8C16b`](https://www.oklink.com/x-layer/address/0x4F30F16cAd309Ba59dCfF3971A8e43B9A2F8C16b) |
+| Launchpad contract v2 (live: holds circuit #10, sells Pro) | [`0x8385eA7f8040636Df7A112365b95C38D1880e903`](https://www.oklink.com/x-layer/address/0x8385eA7f8040636Df7A112365b95C38D1880e903) |
+| Launchpad contract v1 (retired) | [`0x4F30F16cAd309Ba59dCfF3971A8e43B9A2F8C16b`](https://www.oklink.com/x-layer/address/0x4F30F16cAd309Ba59dCfF3971A8e43B9A2F8C16b) |
+| Treasury (receives Pro payments; the owner's OKX wallet) | [`0x4b1c417C9C615dC1123B9aDB8143364A17F8A18E`](https://www.oklink.com/x-layer/address/0x4b1c417C9C615dC1123B9aDB8143364A17F8A18E) |
 | Circuit | ID `10` on processor #101 |
 | Container (ERC-6551) | [`0x985221C6757805a67DA97b727D3d62de02fBDD79`](https://www.oklink.com/x-layer/address/0x985221C6757805a67DA97b727D3d62de02fBDD79) |
 | Relayer wallet (pays gas) | [`0xA289Fe0f01f72ed9De9A14C6487C8fc50ABc3114`](https://www.oklink.com/x-layer/address/0xA289Fe0f01f72ed9De9A14C6487C8fc50ABc3114) |
@@ -212,6 +229,21 @@ cast call 0x73153e5fd2Acac604D49d6ca9fea27b750718F22 "ownerOf(uint256)(address)"
 | `PublishRoot`: main page with plans and Contact us (22,693 bytes, read back identical) | [`0x4af15321…cffacb`](https://www.oklink.com/x-layer/tx/0x4af153217e4049842e65d4c8fdc6963957e6fe806d9575df81c17c599ccffacb) |
 | `HandOverCircuit`: circuit #10 back to the Launchpad | [`0x9840ad7f…b11dec`](https://www.oklink.com/x-layer/tx/0x9840ad7fe6876d8d4c0c3705046209eafbdbe620bb2d0553dd2cbab96db11dec) |
 
+**Launchpad v2 with Pro** (careful live migration: same circuit, same container, every site stays at its link)
+
+| Step | Transaction |
+|---|---|
+| Deploy Launchpad v2 (`DeployLaunchpadV2.s.sol`) | [`0x96564ae5…e284c2`](https://www.oklink.com/x-layer/tx/0x96564ae5493f3a71b84f35c026de4b5e6a0407119785b623cdf318b12de284c2) |
+| v1 `handBack`: circuit #10 to the launcher (after checking no upload was open) | [`0x5bd5bbbc…b43f12`](https://www.oklink.com/x-layer/tx/0x5bd5bbbc263356b95880552472d8d37b3c8c43e026dcfc32e6947babdfb43f12) |
+| `PublishRoot`: main page with the live Pro plan | [`0x61ccd4e1…b840e2`](https://www.oklink.com/x-layer/tx/0x61ccd4e13f9288e41855a9844b64cdf8e1779b27e55256257865f5eeeab840e2) |
+| `HandOverCircuit`: circuit #10 to v2 | [`0xef3c9b88…dd3cb0`](https://www.oklink.com/x-layer/tx/0xef3c9b8863c593b323889e91f5e9534be6c8290f62d0e146b8a977c9f0dd3cb0) |
+| First `launchpad/` update through v2 | submit [`0x841858f7…c5faf8`](https://www.oklink.com/x-layer/tx/0x841858f7c0de5d8594771890d1e4496e1fc3d00f41dc612a44f4ec909bc5faf8), finish [`0x8c5b7955…ce7877`](https://www.oklink.com/x-layer/tx/0x8c5b79554b1de5c008a9211d8ace52d3c0e8ac895e8a18913bcccd5fe8ce7877) |
+| Main page with the logo: `handBack`, `PublishRoot`, handover | [`0xf9da50f6…6aa78e`](https://www.oklink.com/x-layer/tx/0xf9da50f63e7ac9bc91f24615c2c0b4bdacd9f33f5c2251f0e8372e4aff6aa78e), [`0xdcd05aa4…81985c`](https://www.oklink.com/x-layer/tx/0xdcd05aa4f0af3ac12c64b28555bdfb2a85fbb68b01babef372939f960381985c), [`0x9a4972e6…79aeb9`](https://www.oklink.com/x-layer/tx/0x9a4972e698f0853e75eb1d26178ea61a8135bce57f95bbde818091809a79aeb9) |
+| `launchpad/` update: Preview your site | submit [`0x41b5dddc…7fbbcc`](https://www.oklink.com/x-layer/tx/0x41b5dddc4d6a074e1e5bf11b3d4f084ed8bd8a193b28c3d5afa76ec66e7fbbcc), finish [`0x1c252da6…95d8c2`](https://www.oklink.com/x-layer/tx/0x1c252da616c3360ae4b551364e5552cc0a1e38e0a039ef031e985b9b9195d8c2) |
+| `launchpad/` update: Collect to treasury | submit [`0x52d89339…5d250f`](https://www.oklink.com/x-layer/tx/0x52d8933971b279f2ea0c84b993bef530f451aebc6b1cfcc484325f8bc95d250f), finish [`0xb3d78ea2…eb316f`](https://www.oklink.com/x-layer/tx/0xb3d78ea20f0703a592c743d7980108a7f4e159c3f0e50828d79f9f5bb8eb316f) |
+
+Pro was then tested end to end on mainnet: a wallet bought Pro from the website, launched the 740 KB `pro-gallery/` (refused on Free), and the treasury collected the payment with the website button. Check it with `cast call 0x8385eA7f8040636Df7A112365b95C38D1880e903 "isPro(address)(bool)" <wallet>` and the contract's `ProPurchased` and `Withdrawn` events.
+
 Fees paid during setup, as read from the contracts on mainnet before sending: container opening 0.08 OKB, tapeout 0.0013 OKB, protocol fee 0.00066 OKB, NAND 0.000001 OKB each, name binding free. Gas price on every setup transaction: 0.02 gwei.
 
 ## Limits
@@ -220,8 +252,9 @@ Fees paid during setup, as read from the contracts on mainnet before sending: co
 |---|---|---|
 | Sites per wallet | 1 (free) | circuit (reason 2) |
 | New launches per day (all users) | 10, resets 00:00 UTC | circuit (reason 4) |
-| Updates per site per day | 5 | circuit (reason 6) |
-| Site size | 500,000 bytes | website, relayer, and the contract at `submit` and during upload |
+| Updates per site per day | 5 (Pro: 10) | circuit (reason 6) |
+| Site size | 500,000 bytes (Pro: 1,000,000) | website, relayer, and the contract at `submit` and during upload |
+| Pro price | 0.05 OKB per 30 days, exact amount, up to 12 periods at once | contract (`buyPro`) |
 | Files per site | 100 | website and relayer |
 | File content | no scripts, styles, fonts or images loaded from other servers (TapeKit purity rules) | website and relayer |
 | Relayer requests | 30 per 10 minutes per IP | relayer |
@@ -231,7 +264,8 @@ Fees paid during setup, as read from the contracts on mainnet before sending: co
 
 - **Not audited.** Nothing here has had a security review. Do not treat it as production-safe.
 - **The TapeOut factory is upgradeable,** so the base contracts can change outside our control.
-- **Admin role:** the launcher wallet can call `handBack` (return the circuit NFT, and with it the container) or `renounceAdmin` (give up the role for good). It cannot write files without the circuit.
+- **Admin role:** the launcher wallet can call `handBack` (return the circuit NFT, and with it the container) or `renounceAdmin` (give up the role for good). It cannot write files without the circuit, and it cannot take Pro payments: `withdraw()` only pays the treasury.
+- **Launchpad v2 cannot be changed.** Prices, limits and the treasury are fixed in the contract; changing them means deploying a new version and moving the circuit again, as was done from v1 to v2.
 - **One shared web address:** every site lives under `10-2-101.tapekit.org`, so sites share a browser origin. Public pages only: never publish pages that ask for wallets, passwords or secrets.
 - **The DeWEB Hub (TapeSend) is upgradeable and not sealed.** On 2026-12-04 the X Layer Hub ran implementation `0xf6b86f44bD039bACc8D3670971D556202d579261`, which TapeKit and the TAP-10 spec do not list yet (they list `0xdcc57797…`). It was installed by the owner the spec documents (`0x571d447f…aF15`), and its code size is close to the listed one, so we accept it; the relayer stops Contact us on any other implementation. Change the accepted list with `HUB_IMPLEMENTATIONS`.
 - **The relayer is the one off-chain part.** If it is down or out of OKB, nobody can launch, but every published site stays live on chain.
@@ -240,9 +274,10 @@ Fees paid during setup, as read from the contracts on mainnet before sending: co
 
 | Part | Tools |
 |---|---|
-| Circuit and contracts (`contracts/`) | Solidity 0.8.24 (`evm_version = cancun`), Foundry, OpenZeppelin `MerkleProof`, forge-std; 25 Foundry tests |
-| Relayer (`relayer/`) | Node 20, TypeScript, Express, viem, Vitest (62 tests); Docker, deployed with Coolify; HTTPS domain from DuckDNS |
-| Website (`web/`) | TypeScript, esbuild (bundles with no outside scripts or fonts), EIP-1193 wallets (OKX Wallet first), EIP-712 signing; 4 TapeSend tests (`node --test`) |
+| Circuit and contracts (`contracts/`) | Solidity 0.8.24 (`evm_version = cancun`), Foundry, OpenZeppelin `MerkleProof`, forge-std; 57 Foundry tests (v1, v2 with Pro and v1-record carry-over, scripts) |
+| Relayer (`relayer/`) | Node 20, TypeScript, Express, viem, Vitest (68 tests); Docker, deployed with Coolify; HTTPS domain from DuckDNS |
+| Website (`web/`) | TypeScript, esbuild (bundles with no outside scripts or fonts), EIP-1193 wallets (OKX Wallet first), EIP-712 signing, sandboxed site preview; 4 TapeSend tests (`node --test`) |
+| Logo | Letters traced from Barlow Condensed (SIL Open Font License); no font file is shipped |
 | TapeOut / DeWEB | processor #101, `tapeout`, `eval`, ERC-6551 containers, SiteRegistry, DomainBinding, TapeKit gateway, DeWEB Hub (TapeSend) |
 | Reused code (MIT) | TapeKit purity rules, deweb-cli content-type table, the TapeSend module `@tapekit/send`, the `@noble` crypto libraries. See `relayer/THIRD_PARTY_NOTICES.md` and `web/THIRD_PARTY_NOTICES.md` |
 
@@ -262,7 +297,7 @@ forge test
 forge script script/BuildCircuit.s.sol      # rebuilds circuit/rule.netlist.hex and circuit/truth-table.csv
 ```
 
-The mainnet scripts run in this order: `CheckNetwork` → `TapeOutCircuit` → `VerifyCircuit` → `OpenContainer` → `BindName` → `PublishRoot` → `DeployLaunchpad` → `HandOverCircuit` → `PublishSite`.
+The mainnet scripts run in this order: `CheckNetwork` → `TapeOutCircuit` → `VerifyCircuit` → `OpenContainer` → `BindName` → `PublishRoot` → `DeployLaunchpad` → `HandOverCircuit` → `PublishSite`. Upgrading to v2: `DeployLaunchpadV2`, then v1 `handBack`, then `HandOverCircuit` with `LAUNCHPAD=<v2>`.
 
 **Relayer**
 
@@ -307,12 +342,14 @@ npx tsx scripts/launch-folder.ts --dir <folder> --folder <name> --user <address>
 ## Repository layout
 
 ```
-contracts/   Launchpad.sol, the circuit builder, Foundry scripts and tests
+contracts/   Launchpad.sol (v1), LaunchpadV2.sol (Pro), the circuit builder, Foundry scripts and tests
   circuit/     rule.netlist.hex (67 gates), truth-table.csv (128 rows), inbox and mailroom netlists (1 gate each)
   site-root/   the main page published at 10-2-101.tapekit.org/ (plans and Contact us)
 relayer/     Express + TypeScript service that pays gas; site checks in src/lib/site/, TapeSend Hub code in src/lib/contact/
-web/         the Launchpad page (app.js) and the main page's contact code (home.js), published at /launchpad/;
+web/         the Launchpad page (app.js, preview.ts, logo.svg) and the main page's contact code (home.js), published at /launchpad/;
              the owner's inbox page (local only); the TapeSend module in src/vendor/tapesend/
+test-sites/  ready-made sites to try: ballast-gym (landing page), mountains (scroll effect), block-stacker (a game),
+             simple-page, and big-gallery (740 KB: refused on Free, fine on Pro)
 ```
 
 ## License
