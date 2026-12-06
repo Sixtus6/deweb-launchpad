@@ -3,6 +3,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import ServiceConfig from "../../constants/config";
 import { folderKey, xLayer } from "./launchpad";
 import { CONTACT, HUB_ABI, ZERO_REF } from "../contact/hub";
+import { logger } from "../../helpers/@logger";
 
 type Hex = `0x${string}`;
 
@@ -60,6 +61,24 @@ export interface ChainWriter {
   sendMessage(to: Hex, payload: Hex): Promise<{ hash: Hex; inboxIndex: number }>;
 }
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Runs `attempt` until it succeeds, waiting a little longer each time (1, 2, 3, 4, 5 s): for errors caused
+ * by an RPC node that has not caught up yet. After the last try the last error is thrown.
+ */
+export const retryWhileLagging = async <T>(attempt: () => Promise<T>, waitsMs: number[] = [1000, 2000, 3000, 4000, 5000]): Promise<T> => {
+  for (let i = 0; ; i++) {
+    try {
+      return await attempt();
+    } catch (error) {
+      if (i >= waitsMs.length) throw error;
+      logger.warn("chain call failed, trying again", { attempt: i + 1, error: String((error as Error)?.message ?? error).split("\n")[0] });
+      await sleep(waitsMs[i]);
+    }
+  }
+};
+
 const asTuple = (r: LaunchRequest) =>
   ({ action: r.action, user: r.user, folder: r.folder, manifestRoot: r.manifestRoot, totalBytes: r.totalBytes, nonce: r.nonce, deadline: r.deadline }) as const;
 
@@ -80,18 +99,33 @@ export class ViemChainWriter implements ChainWriter {
   }
 
   private async send(functionName: "submit" | "writeFile" | "appendChunk" | "finish", args: readonly unknown[]): Promise<Hex> {
-    // simulate first: a call that would revert costs nothing and never leaves the relayer
-    const { request } = await this.pub.simulateContract({
-      address: this.launchpad,
-      abi: writerAbi,
-      functionName,
-      args: args as never,
-      account: this.wallet.account,
+    // The public RPC is served by several nodes, and one can lag a block behind the one that confirmed our
+    // last transaction. A simulation there sees old state (an appendChunk then fails with BadIndex, a finish
+    // with Incomplete). So the simulation and sending are retried for a short while; nothing is sent until a
+    // simulation passes, and a call that really reverts still fails, only a few seconds later.
+    const hash = await retryWhileLagging(async () => {
+      // simulate first: a call that would revert costs nothing and never leaves the relayer
+      const { request } = await this.pub.simulateContract({
+        address: this.launchpad,
+        abi: writerAbi,
+        functionName,
+        args: args as never,
+        account: this.wallet.account,
+      });
+      return this.wallet.writeContract(request);
     });
-    const hash = await this.wallet.writeContract(request);
     const receipt = await this.pub.waitForTransactionReceipt({ hash });
     if (receipt.status !== "success") throw new Error(`${functionName} reverted in ${hash}`);
+    await this.waitForBlock(receipt.blockNumber);
     return hash;
+  }
+
+  /** Waits (up to about 10 s) until the RPC we read from has the block our transaction landed in. */
+  private async waitForBlock(block: bigint) {
+    for (let i = 0; i < 20; i++) {
+      if ((await this.pub.getBlockNumber({ cacheTime: 0 })) >= block) return;
+      await sleep(500);
+    }
   }
 
   async preview(r: LaunchRequest, signature: Hex) {

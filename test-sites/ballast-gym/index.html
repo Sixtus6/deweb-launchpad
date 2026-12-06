@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ballast Strength Club · Lekki, Lagos</title>
+<meta name="description" content="Coached strength and conditioning classes in Lekki. Small groups, real programming, and your first session is free.">
+<link rel="icon" type="image/svg+xml" href="img/mark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap bar-row">
+    <a class="brand" href="./"><img src="img/mark.svg" alt="" width="32" height="32"><span>Ballast</span></a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav class="menu" id="menu" aria-label="Main">
+      <a href="#timetable">Timetable</a>
+      <a href="#classes">Classes</a>
+      <a href="#coaches">Coaches</a>
+      <a href="#membership">Membership</a>
+      <a class="btn btn-sm" href="join.html">Book a free session</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1>Get strong.<br>Stay consistent.</h1>
+        <p class="lead">Coached strength and conditioning classes in Lekki. Groups of twelve or fewer, a program that builds week to week, and coaches who learn your name.</p>
+        <div class="cta-row">
+          <a class="btn" href="join.html">Book your free first session</a>
+          <a class="link-arrow" href="#timetable">See this week's timetable</a>
+        </div>
+        <dl class="facts">
+          <div><dt>Open</dt><dd>5:30 to 22:00, Mon to Sat</dd></div>
+          <div><dt>Where</dt><dd>Admiralty Way, Lekki Phase 1</dd></div>
+          <div><dt>First session</dt><dd>Free, with a coach</dd></div>
+        </dl>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="bar-art">
+          <span class="plate red"></span><span class="plate blue"></span><span class="plate yellow"></span><span class="collar"></span>
+          <span class="shaft"></span>
+          <span class="collar"></span><span class="plate yellow"></span><span class="plate blue"></span><span class="plate red"></span>
+        </div>
+        <p class="art-caption">Every class type has its own plate colour. Find it on the timetable.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="timetable" class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>This week's timetable</h2>
+        <ul class="legend" aria-label="Class colours">
+          <li><span class="dot red"></span>Strength</li>
+          <li><span class="dot blue"></span>Conditioning</li>
+          <li><span class="dot yellow"></span>Open gym</li>
+          <li><span class="dot green"></span>Mobility</li>
+        </ul>
+      </div>
+      <div class="days" role="tablist" aria-label="Day">
+        <button role="tab" id="t-mon" aria-controls="p-mon" aria-selected="true">Mon</button>
+        <button role="tab" id="t-tue" aria-controls="p-tue" aria-selected="false" tabindex="-1">Tue</button>
+        <button role="tab" id="t-wed" aria-controls="p-wed" aria-selected="false" tabindex="-1">Wed</button>
+        <button role="tab" id="t-thu" aria-controls="p-thu" aria-selected="false" tabindex="-1">Thu</button>
+        <button role="tab" id="t-fri" aria-controls="p-fri" aria-selected="false" tabindex="-1">Fri</button>
+        <button role="tab" id="t-sat" aria-controls="p-sat" aria-selected="false" tabindex="-1">Sat</button>
+      </div>
+      <div class="sessions" id="p-mon" role="tabpanel" aria-labelledby="t-mon">
+        <div class="s red"><time>06:00</time><b>Strength</b><span>Squat focus · 60 min · Coach Tolu</span></div>
+        <div class="s blue"><time>07:15</time><b>Conditioning</b><span>Intervals · 45 min · Coach Ada</span></div>
+        <div class="s yellow"><time>12:00</time><b>Open gym</b><span>Train your own plan · 2 h</span></div>
+        <div class="s red"><time>18:00</time><b>Strength</b><span>Squat focus · 60 min · Coach Tolu</span></div>
+        <div class="s green"><time>19:15</time><b>Mobility</b><span>Hips and back · 40 min · Coach Kemi</span></div>
+      </div>
+      <div class="sessions" id="p-tue" role="tabpanel" aria-labelledby="t-tue" hidden>
+        <div class="s blue"><time>06:00</time><b>Conditioning</b><span>Engine builder · 45 min · Coach Ada</span></div>
+        <div class="s red"><time>07:15</time><b>Strength</b><span>Press focus · 60 min · Coach Tolu</span></div>
+        <div class="s yellow"><time>12:00</time><b>Open gym</b><span>Train your own plan · 2 h</span></div>
+        <div class="s blue"><time>18:00</time><b>Conditioning</b><span>Engine builder · 45 min · Coach Ada</span></div>
+        <div class="s red"><time>19:00</time><b>Strength</b><span>Press focus · 60 min · Coach Tolu</span></div>
+      </div>
+      <div class="sessions" id="p-wed" role="tabpanel" aria-labelledby="t-wed" hidden>
+        <div class="s red"><time>06:00</time><b>Strength</b><span>Deadlift focus · 60 min · Coach Tolu</span></div>
+        <div class="s green"><time>07:15</time><b>Mobility</b><span>Shoulders · 40 min · Coach Kemi</span></div>
+        <div class="s yellow"><time>12:00</time><b>Open gym</b><span>Train your own plan · 2 h</span></div>
+        <div class="s red"><time>18:00</time><b>Strength</b><span>Deadlift focus · 60 min · Coach Tolu</span></div>
+        <div class="s blue"><time>19:15</time><b>Conditioning</b><span>Intervals · 45 min · Coach Ada</span></div>
+      </div>
+      <div class="sessions" id="p-thu" role="tabpanel" aria-labelledby="t-thu" hidden>
+        <div class="s blue"><time>06:00</time><b>Conditioning</b><span>Carries and sleds · 45 min · Coach Ada</span></div>
+        <div class="s red"><time>07:15</time><b>Strength</b><span>Bench focus · 60 min · Coach Tolu</span></div>
+        <div class="s yellow"><time>12:00</time><b>Open gym</b><span>Train your own plan · 2 h</span></div>
+        <div class="s red"><time>18:00</time><b>Strength</b><span>Bench focus · 60 min · Coach Tolu</span></div>
+        <div class="s green"><time>19:15</time><b>Mobility</b><span>Full body · 40 min · Coach Kemi</span></div>
+      </div>
+      <div class="sessions" id="p-fri" role="tabpanel" aria-labelledby="t-fri" hidden>
+        <div class="s red"><time>06:00</time><b>Strength</b><span>Full body · 60 min · Coach Tolu</span></div>
+        <div class="s blue"><time>07:15</time><b>Conditioning</b><span>Partner workout · 45 min · Coach Ada</span></div>
+        <div class="s yellow"><time>12:00</time><b>Open gym</b><span>Train your own plan · 2 h</span></div>
+        <div class="s blue"><time>18:00</time><b>Conditioning</b><span>Partner workout · 45 min · Coach Ada</span></div>
+      </div>
+      <div class="sessions" id="p-sat" role="tabpanel" aria-labelledby="t-sat" hidden>
+        <div class="s red"><time>08:00</time><b>Strength</b><span>Max-out morning · 75 min · Coach Tolu</span></div>
+        <div class="s blue"><time>09:30</time><b>Conditioning</b><span>Team workout · 60 min · Coach Ada</span></div>
+        <div class="s green"><time>11:00</time><b>Mobility</b><span>Recovery · 45 min · Coach Kemi</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="classes" class="section section-alt">
+    <div class="wrap">
+      <h2>Four ways to train</h2>
+      <div class="classes">
+        <article class="cls red">
+          <h3>Strength</h3>
+          <p>Squat, press and deadlift on a 12-week program. You log your lifts and watch them climb.</p>
+          <p class="meta">60 min · all levels</p>
+        </article>
+        <article class="cls blue">
+          <h3>Conditioning</h3>
+          <p>Intervals, sleds and carries for a bigger engine. Scaled for every fitness level.</p>
+          <p class="meta">45 min · all levels</p>
+        </article>
+        <article class="cls yellow">
+          <h3>Open gym</h3>
+          <p>The whole floor for your own plan, with a coach nearby if you want a spot or a second look.</p>
+          <p class="meta">2 h blocks · members</p>
+        </article>
+        <article class="cls green">
+          <h3>Mobility</h3>
+          <p>Slow, guided work for stiff hips, backs and shoulders. The class most people skip and shouldn't.</p>
+          <p class="meta">40 min · all levels</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap first-week">
+      <div>
+        <h2>New here? Your first week, step by step.</h2>
+        <p class="sub">Nobody gets thrown into a class on day one.</p>
+      </div>
+      <ol class="steps">
+        <li><h3>Free first session</h3><p>One hour with a coach: we look at how you move and what you want from training.</p></li>
+        <li><h3>Your starting weights</h3><p>You leave with a written plan and the weights to begin each lift with.</p></li>
+        <li><h3>Join any class</h3><p>From your second visit, book any class on the timetable. Your coach checks in after week one.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="coaches" class="section section-alt">
+    <div class="wrap">
+      <h2>The coaches</h2>
+      <div class="coaches">
+        <article class="coach"><div class="avatar red" aria-hidden="true">T</div><div><h3>Tolu</h3><p class="role">Head coach, Strength</p><p>Runs the strength program and writes every 12-week block.</p></div></article>
+        <article class="coach"><div class="avatar blue" aria-hidden="true">A</div><div><h3>Ada</h3><p class="role">Conditioning</p><p>Builds the engine work, and makes sure every workout scales.</p></div></article>
+        <article class="coach"><div class="avatar green" aria-hidden="true">K</div><div><h3>Kemi</h3><p class="role">Mobility</p><p>Helps you move better so you can keep lifting for years.</p></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="membership" class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Membership</h2>
+        <p class="sub">No joining fee. Pause or cancel with 7 days' notice.</p>
+      </div>
+      <div class="plans">
+        <article class="plan">
+          <h3>Two a week</h3>
+          <p class="price">₦35,000<small>/month</small></p>
+          <ul><li>Any 2 classes a week</li><li>Program tracking</li><li>Quarterly check-in</li></ul>
+          <a class="btn btn-line" href="join.html#two">Start with a free session</a>
+        </article>
+        <article class="plan plan-main">
+          <h3>Unlimited</h3>
+          <p class="price">₦55,000<small>/month</small></p>
+          <ul><li>Every class and open gym</li><li>Program tracking</li><li>Monthly check-in</li><li>Guest pass each month</li></ul>
+          <a class="btn" href="join.html#unlimited">Start with a free session</a>
+        </article>
+        <article class="plan">
+          <h3>Personal training</h3>
+          <p class="price">₦20,000<small>/session</small></p>
+          <ul><li>One-to-one with a coach</li><li>Plan written for you</li><li>Packs of 8 available</li></ul>
+          <a class="btn btn-line" href="join.html#pt">Ask about coaching</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="wrap faq">
+      <h2>Questions</h2>
+      <details><summary>I've never lifted before. Is that a problem?</summary><p>No. Most members started from zero. Your first session sets weights that suit you, and every class scales.</p></details>
+      <details><summary>What should I bring?</summary><p>Water, a towel and flat shoes. We have lockers, showers and all the equipment.</p></details>
+      <details><summary>Is there parking?</summary><p>Yes, free parking for members in front of the building.</p></details>
+      <details><summary>Can I pause my membership?</summary><p>Yes, up to two months a year, for travel or injury.</p></details>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap final-row">
+      <h2>Your first session is on us.</h2>
+      <a class="btn btn-light" href="join.html">Book a free session</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <div><a class="brand" href="./"><img src="img/mark.svg" alt="" width="28" height="28"><span>Ballast</span></a><p>Admiralty Way, Lekki Phase 1, Lagos</p></div>
+    <div><p><b>Open</b> 5:30 to 22:00, Monday to Saturday</p><p><b>Sunday</b> 8:00 to 14:00</p></div>
+    <p class="small">© <span class="year">2026</span> Ballast Strength Club. Stored on X Layer with DeWEB Launchpad.</p>
+  </div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

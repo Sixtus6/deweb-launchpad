@@ -9,7 +9,7 @@ const withChain = (chain: Partial<typeof ServiceConfig.chain>) => ({
 describe("ServiceConfig", () => {
   it("defaults to our X Layer deployment", () => {
     expect(ServiceConfig.chain.chainId).toBe(196);
-    expect(ServiceConfig.chain.launchpadAddress).toBe("0x4F30F16cAd309Ba59dCfF3971A8e43B9A2F8C16b");
+    expect(ServiceConfig.chain.launchpadAddress).toBe("0x8385eA7f8040636Df7A112365b95C38D1880e903");
     expect(ServiceConfig.chain.circuitId).toBe(10);
   });
 

@@ -5,6 +5,7 @@ import { buildManifest } from "../../relayer/src/lib/site/manifest";
 import { isValidFolder } from "../../relayer/src/lib/site/names";
 import { encodeBuyPro, recoverRequestSigner, requestDomain, requestTypes, SignableRequest } from "../../relayer/src/lib/site/request";
 import { fromDrop, fromPicker } from "./folder";
+import { startPreview } from "./preview";
 import { getLimits, getOwner, getSite, getStatus, Limits, Plan, postLaunch, RELAYER_URL, Status } from "./relayer";
 import { connect, disconnect, ensureXLayer, findWallet, short } from "./wallet";
 
@@ -71,6 +72,7 @@ const onConnect = async () => {
     state.address = address; // only once the room details are in: step 1 ticks after this
     state.ownedFolder = owned.folder;
     setPlan(owned.plan ?? null);
+    void showTreasury();
     $("connect").textContent = "Connected";
     $("disconnect").hidden = false;
     if (owned.folder) {
@@ -93,6 +95,7 @@ const forgetWallet = (message: string) => {
   state.address = null;
   state.ownedFolder = null;
   setPlan(null);
+  $("treasury").hidden = true;
   $("connect").textContent = "Connect wallet";
   $("disconnect").hidden = true;
   setStatus("wallet-status", message);
@@ -178,6 +181,73 @@ const onUpgrade = async () => {
   }
 };
 
+// ---------------------------------------------------------------- treasury: collect Pro payments
+// Shown only to the wallet the contract pays (its treasury). withdraw() always pays the treasury,
+// whoever calls it, so this button cannot send the money anywhere else.
+// function codes of LaunchpadV2 (checked against the compiled contract): treasury() and withdraw()
+const TREASURY_CALL = "0x61d027b3" as Hex;
+const WITHDRAW_CALL = "0x3ccfd60b" as Hex;
+const readTreasury = async (): Promise<{ treasury: string; balance: bigint } | null> => {
+  const wallet = findWallet();
+  if (!wallet || !state.status || !state.limits?.pro) return null; // Pro (and so the treasury) exists on v2 only
+  const to = state.status.launchpad;
+  const raw = (await wallet.request({ method: "eth_call", params: [{ to, data: TREASURY_CALL }, "latest"] })) as string;
+  if (!/^0x[0-9a-fA-F]{64}$/.test(raw)) return null;
+  const treasury = `0x${raw.slice(26)}`; // the address is the last 20 bytes of the 32-byte answer
+  const balance = BigInt((await wallet.request({ method: "eth_getBalance", params: [to, "latest"] })) as string);
+  return { treasury, balance };
+};
+
+const showTreasury = async () => {
+  const box = $("treasury");
+  try {
+    const t = await readTreasury();
+    if (!t || !state.address || t.treasury.toLowerCase() !== state.address.toLowerCase()) { box.hidden = true; return; }
+    $("treasury-amount").textContent = okb(t.balance.toString());
+    $<HTMLButtonElement>("collect").disabled = t.balance === 0n;
+    box.hidden = false;
+  } catch {
+    box.hidden = true; // could not read the chain through the wallet: show nothing rather than a wrong number
+  }
+};
+
+const onCollect = async () => {
+  const wallet = findWallet();
+  if (!wallet || !state.status || !state.address) return;
+  const button = $<HTMLButtonElement>("collect");
+  button.disabled = true;
+  try {
+    await ensureXLayer(wallet);
+    setStatus("collect-status", "Confirm in your wallet. You only pay the small network fee…");
+    const hash = (await wallet.request({
+      method: "eth_sendTransaction",
+      params: [{ from: state.address, to: state.status.launchpad, data: WITHDRAW_CALL }],
+    })) as Hex;
+    setStatus("collect-status", "Sent. Waiting for X Layer…");
+    for (let i = 0; i < 30; i++) {
+      await new Promise((r) => setTimeout(r, 2000));
+      const t = await readTreasury();
+      if (t && t.balance === 0n) {
+        $("treasury-amount").textContent = okb("0");
+        const link = document.createElement("a");
+        link.href = EXPLORER_TX + hash;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = "See the transaction";
+        const el = $("collect-status");
+        el.className = "status ok";
+        el.replaceChildren("Collected to your wallet. ", link);
+        return;
+      }
+    }
+    setStatus("collect-status", `Not confirmed yet. Check ${EXPLORER_TX}${hash} and reload.`, "bad");
+    button.disabled = false;
+  } catch (error: any) {
+    setStatus("collect-status", error?.code === 4001 ? "You declined in your wallet." : `Not done: ${String(error?.message ?? error)}`, "bad");
+    button.disabled = false;
+  }
+};
+
 // ---------------------------------------------------------------- step 2: files
 const showReport = (check: SiteCheck) => {
   const report = $("report");
@@ -216,7 +286,43 @@ const onFiles = (files: SiteFile[]) => {
   state.check = checkSite(files, maxBytes());
   $("drop-sub").textContent = files.length ? `${files.length} file${files.length === 1 ? "" : "s"} chosen` : "That folder looks empty";
   showReport(state.check);
+  $("preview-row").hidden = !files.some((f) => f.path === "index.html");
   refreshReady();
+};
+
+// ---------------------------------------------------------------- preview (before launching)
+let stopPreview: (() => void) | null = null;
+const PREVIEW_INTRO = "This is how your site will look. Nothing is uploaded or signed until you launch.";
+const setPreviewSize = (phone: boolean) => {
+  $("preview-stage").classList.toggle("phone", phone);
+  $("pv-desktop").setAttribute("aria-pressed", String(!phone));
+  $("pv-phone").setAttribute("aria-pressed", String(phone));
+};
+const openPreview = () => {
+  if (!state.files.some((f) => f.path === "index.html")) return;
+  stopPreview?.();
+  const frame = document.createElement("iframe");
+  frame.title = "Preview of your site";
+  $("preview-stage").replaceChildren(frame);
+  $("preview-page").textContent = "";
+  $("preview-note").textContent = PREVIEW_INTRO;
+  stopPreview = startPreview(frame, state.files, {
+    onShown: (path, notes) => {
+      $("preview-page").textContent = path === "index.html" ? "" : `: ${path}`;
+      $("preview-note").textContent = notes.length ? notes.join(" ") : PREVIEW_INTRO;
+    },
+    onExternal: (href) => {
+      $("preview-note").textContent = `That link goes outside your site (${href}). The preview only opens your own pages.`;
+    },
+  });
+  $<HTMLDialogElement>("preview").showModal();
+};
+const closePreview = () => {
+  stopPreview?.();
+  stopPreview = null;
+  $("preview-stage").replaceChildren(); // the site's code stops running
+  const d = $<HTMLDialogElement>("preview");
+  if (d.open) d.close();
 };
 
 // ---------------------------------------------------------------- step 3: name
@@ -520,6 +626,12 @@ const start = async () => {
   $("name").addEventListener("input", onName);
   $("launch").addEventListener("click", onLaunch);
   $("upgrade").addEventListener("click", onUpgrade);
+  $("collect").addEventListener("click", onCollect);
+  $("preview-open").addEventListener("click", openPreview);
+  $("preview-close").addEventListener("click", closePreview);
+  $("preview").addEventListener("close", closePreview);
+  $("pv-desktop").addEventListener("click", () => setPreviewSize(false));
+  $("pv-phone").addEventListener("click", () => setPreviewSize(true));
 
   try {
     const [status, limits] = await Promise.all([getStatus(), getLimits()]);

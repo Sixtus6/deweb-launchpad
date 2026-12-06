@@ -198,3 +198,25 @@ textarea.field { resize: vertical; min-height: 7rem; }
 /* ---- share the new site ---- */
 .result .share-row { margin: .8rem 0 .2rem; }
 .result .share { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* ---- preview before launching ---- */
+.preview-row { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1rem; margin-top: 1rem; }
+.preview-hint { font-size: .92rem; color: var(--ink-soft); }
+.preview { width: min(72rem, calc(100vw - 2rem)); height: calc(100vh - 2rem); max-height: none; padding: 0; border: 0; border-radius: .9rem; background: var(--paper); color: var(--ink); box-shadow: 0 20px 60px rgba(13, 20, 28, .35); }
+.preview[open] { display: flex; flex-direction: column; }
+.preview::backdrop { background: rgba(13, 20, 28, .55); }
+.preview-bar { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1rem; padding: .9rem 1.1rem; border-bottom: 1px solid var(--panel-edge); background: #fff; }
+.preview-bar h2 { margin: 0 auto 0 0; font: 700 1.15rem/1.2 var(--sign); overflow-wrap: anywhere; }
+.preview-page { color: var(--ink-soft); font-weight: 600; }
+.seg { display: inline-flex; border: 2px solid var(--ink); border-radius: .5rem; overflow: hidden; }
+.seg button { font: 600 .92rem/1 var(--sign); padding: .6rem .85rem; min-height: 44px; border: 0; background: #fff; color: var(--ink); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.preview-note { margin: 0; padding: .55rem 1.1rem; font-size: .92rem; color: var(--ink-soft); background: #f6f7f8; border-bottom: 1px solid var(--panel); }
+.preview-stage { flex: 1; min-height: 0; display: flex; justify-content: center; padding: 1rem; background: var(--panel); }
+.preview-stage iframe { width: 100%; height: 100%; border: 0; border-radius: .4rem; background: #fff; }
+.preview-stage.phone iframe { width: 390px; max-width: 100%; box-shadow: 0 0 0 10px #1a2430; border-radius: 1.6rem; }
+
+/* ---- treasury: collect Pro payments ---- */
+.treasury { margin-top: 1rem; padding: .9rem 1rem; border-radius: .6rem; background: #eef7f1; border: 1px solid #9fd0b2; }
+.treasury-line { margin: 0; font-weight: 600; }
+.treasury-note { margin: .3rem 0 .8rem; font-size: .92rem; color: var(--ink-soft); }

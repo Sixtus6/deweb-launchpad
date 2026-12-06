@@ -32,6 +32,12 @@
         <button class="btn btn-quiet ring" id="upgrade" type="button">Upgrade to Pro</button>
         <p class="status" id="upgrade-status" role="status"></p>
       </div>
+      <div class="treasury" id="treasury" hidden>
+        <p class="treasury-line">Pro earnings waiting in the contract: <b id="treasury-amount">0 OKB</b></p>
+        <p class="treasury-note">You are connected with the treasury wallet. Collecting sends all of it to this wallet.</p>
+        <button class="btn ring" id="collect" type="button">Collect to treasury</button>
+        <p class="status" id="collect-status" role="status"></p>
+      </div>
     </li>
 
     <li class="step" id="step-files">
@@ -43,6 +49,10 @@
         <span class="drop-sub" id="drop-sub">Nothing chosen yet</span>
       </label>
       <div class="report" id="report" aria-live="polite"></div>
+      <div class="preview-row" id="preview-row" hidden>
+        <button class="btn btn-quiet ring" id="preview-open" type="button">Preview your site</button>
+        <span class="preview-hint">See it before you launch. Nothing is uploaded or signed.</span>
+      </div>
     </li>
 
     <li class="step" id="step-name">
@@ -74,6 +84,19 @@
   </ol>
 
 </main>
+
+<dialog class="preview" id="preview" aria-labelledby="preview-title">
+  <div class="preview-bar">
+    <h2 id="preview-title">Preview <span class="preview-page" id="preview-page"></span></h2>
+    <div class="seg" role="group" aria-label="Screen size">
+      <button class="ring" id="pv-desktop" type="button" aria-pressed="true">Desktop</button>
+      <button class="ring" id="pv-phone" type="button" aria-pressed="false">Phone</button>
+    </div>
+    <button class="btn btn-quiet ring" id="preview-close" type="button">Close preview</button>
+  </div>
+  <p class="preview-note" id="preview-note" role="status"></p>
+  <div class="preview-stage" id="preview-stage"></div>
+</dialog>
 
 <script type="module" src="app.js"></script>
 </body>

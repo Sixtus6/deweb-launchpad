@@ -12,7 +12,7 @@ describe("GET /v2/status", () => {
     expect(res.body.data).toMatchObject({
       message: "service is up and running",
       chainId: 196,
-      launchpad: "0x4F30F16cAd309Ba59dCfF3971A8e43B9A2F8C16b",
+      launchpad: "0x8385eA7f8040636Df7A112365b95C38D1880e903",
       circuitId: 10,
     });
     expect(res.headers["x-request-id"]).toBeTruthy();
