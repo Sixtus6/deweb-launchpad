@@ -18,6 +18,8 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
 COPY THIRD_PARTY_NOTICES.md ./
+# the owner's inbox page, served at /inbox/ (built from web/ with npm run build:inbox)
+COPY public ./public
 USER node
 EXPOSE 8000
 CMD ["node", "dist/src/index.js"]

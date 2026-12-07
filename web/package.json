@@ -7,6 +7,7 @@
   "scripts": {
     "build": "node build.mjs",
     "dev": "node build.mjs --serve",
+    "build:inbox": "node build.mjs --inbox",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/tapesend.test.mjs"
   },

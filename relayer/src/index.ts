@@ -1,5 +1,6 @@
 import "express-async-errors"; // send errors thrown in async handlers to the error handler
 import crypto from "crypto";
+import path from "path";
 import express, { Express } from "express";
 import { Server } from "http";
 import helmet from "helmet";
@@ -47,6 +48,10 @@ app.use(express.json({ limit: "2mb" }));
 app.use(limiter);
 
 app.use(routePrefix, routes());
+// The owner's Contact us inbox page (built by `npm run build:inbox` in web/). It lives here, on the relayer's own
+// address, and never on the shared tapekit.org address, where any launched site could ask the owner's wallet for
+// the same key signature under the same name. Unlocking still needs the wallet that holds the inbox.
+app.use("/inbox", express.static(path.resolve("public/inbox"), { index: "index.html", maxAge: 0 }));
 app.use(errorHandler);
 
 export const startServer = (listenPort: number = port): Server =>
