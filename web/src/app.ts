@@ -464,7 +464,7 @@ const el = (tag: string, text?: string, cls?: string) => {
 /** A link that opens X (Twitter) with a ready-made post about the site; the user only presses Post. */
 const shareOnX = (siteUrl: string, updated: boolean, proofTx?: string): HTMLAnchorElement => {
   const lines = [
-    `Just ${updated ? "updated" : "launched"} my website fully onchain on @XLayerOfficial with DeWEB Launchpad.`,
+    `Just ${updated ? "updated" : "launched"} my website fully onchain on @XLayerOfficial with @DeWEBLaunchpad.`,
     "Free to launch, no server, built on @TapeOutWorld.",
     "",
     `Site: ${siteUrl}`,
